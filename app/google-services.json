@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "873047140412",
+    "firebase_url": "https://portoqala-b049a-default-rtdb.firebaseio.com",
+    "project_id": "portoqala-b049a",
+    "storage_bucket": "portoqala-b049a.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:873047140412:android:53b9cc8c9eda6535e4bb39",
+        "android_client_info": {
+          "package_name": "com.khaledamin.memorygame"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCaxNO40-gbJueC1mA3ZRoEk84IAfFcB3M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
