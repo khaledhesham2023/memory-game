@@ -18,7 +18,11 @@ class FirestoreLevelDataSource(
             Level(
                 id = document.id,
                 number = document.getLong("number")?.toInt() ?: error("Missing or invalid number in ${document.id}"),
-                environmentId = document.getString("environmentId")
+                environmentId = document.getString("environmentId") ?: error("Missing environmentId in ${document.id}"),
+                title = document.getString("title") ?: error("Missing title in ${document.id}"),
+                pairCount = document.getLong("pairCount")?.toInt() ?: error("Missing pairCount in ${document.id}"),
+                turnTarget = document.getLong("turnTarget")?.toInt() ?: error("Missing turnTarget in ${document.id}"),
+                timeTargetSeconds = document.getLong("timeTargetSeconds")?.toInt() ?: error("Missing timeTargetSeconds in ${document.id}")
             )
         }
     }
