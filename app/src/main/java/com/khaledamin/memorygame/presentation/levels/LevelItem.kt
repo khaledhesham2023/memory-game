@@ -23,8 +23,15 @@ fun LevelItem(
 ){
     val status = when {
         isLocked -> "Locked"
-        completedStars != null -> "Completed . $completedStars stars"
+        completedStars != null -> "Completed $completedStars stars"
         else -> "Available"
+    }
+
+    val difficulty = when {
+        level.pairCount <= 10 -> "Easy"
+        level.pairCount in 11..13 -> "Medium"
+        level.pairCount in 14..16 -> "Hard"
+        else -> "Expert"
     }
 
     Card(
@@ -41,7 +48,7 @@ fun LevelItem(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(level.title)
-                Text("${level.pairCount} pairs")
+                Text("$difficulty · ${level.pairCount} pairs")
                 Text(status)
             }
             Text("Level ${level.number}")

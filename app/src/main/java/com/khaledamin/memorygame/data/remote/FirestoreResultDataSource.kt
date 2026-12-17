@@ -30,4 +30,21 @@ class FirestoreResultDataSource(
             .await()
 
     }
+    suspend fun getCompletedLevelStars(): Map<String, Int>{
+        val playerId = authDataSource.getOrCreatePlayerId()
+        val snapshot = firestore.collection("players")
+            .document(playerId)
+            .collection("results")
+            .get()
+            .await()
+        val starsByLevel = snapshot.documents.mapNotNull { document ->
+            val levelId = document.getString("levelId")
+            val stars = document.getLong("stars")?.toInt()
+
+            if (levelId != null && stars != null) levelId to stars else null
+        }
+
+        return starsByLevel.groupBy(keySelector = { it.first }, valueTransform = { it.second})
+            .mapValues { (_,stars) -> stars.maxOrNull() ?: 0}
+    }
 }
