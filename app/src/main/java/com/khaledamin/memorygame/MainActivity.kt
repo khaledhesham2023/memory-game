@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.khaledamin.memorygame.core.navigation.AppNavigation
+import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
 import com.khaledamin.memorygame.ui.theme.MemoryGameTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -14,14 +15,15 @@ import kotlin.getValue
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: LevelMapViewModel by viewModels()
+    private val levelViewModel: LevelMapViewModel by viewModels()
+    private val gameViewModel: GameViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             MemoryGameTheme {
-                AppNavigation(viewModel)
+                AppNavigation(levelViewModel = levelViewModel, gameViewModel = gameViewModel)
             }
         }
     }

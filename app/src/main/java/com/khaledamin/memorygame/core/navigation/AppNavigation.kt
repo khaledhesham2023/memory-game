@@ -18,15 +18,20 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.khaledamin.memorygame.presentation.game.GameBoardScreen
+import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapScreen
 import com.khaledamin.memorygame.presentation.levels.LevelMapUiState
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
 import com.khaledamin.memorygame.utils.enums.AppRoutes
 
 @Composable
-fun AppNavigation(viewModel: LevelMapViewModel) {
+fun AppNavigation(
+    levelViewModel: LevelMapViewModel,
+    gameViewModel: GameViewModel
+) {
     val navController = rememberNavController()
-    val uiState = viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState = levelViewModel.uiState.collectAsStateWithLifecycle()
     NavHost(
         navController = navController,
         startDestination = AppRoutes.MAP
@@ -47,7 +52,7 @@ fun AppNavigation(viewModel: LevelMapViewModel) {
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text(state.message)
-                        Button(onClick = viewModel::loadLevels, content = { Text("Retry") })
+                        Button(onClick = levelViewModel::loadLevels, content = { Text("Retry") })
                     }
                 }
 
@@ -64,7 +69,7 @@ fun AppNavigation(viewModel: LevelMapViewModel) {
                             onLevelSelected = {},
                             modifier =  Modifier.weight(1f)
                         )
-                        Button(onClick = viewModel::loadLevels, content = { Text("Retry") })
+                        Button(onClick = levelViewModel::loadLevels, content = { Text("Retry") })
                     }
                 }
 
@@ -77,6 +82,7 @@ fun AppNavigation(viewModel: LevelMapViewModel) {
                             levels = state.levels,
                             completedStars = state.completedStars,
                             onLevelSelected = { level ->
+                                gameViewModel.startRound(level.pairCount)
                                 navController.navigate("game/${level.id}")
                             },
                             modifier = Modifier.weight(1f)
@@ -90,18 +96,26 @@ fun AppNavigation(viewModel: LevelMapViewModel) {
             arguments = listOf(navArgument("levelId") { type = NavType.StringType })
         ) { backStackEntry ->
             val levelId = backStackEntry.arguments?.getString("levelId").orEmpty()
+            val levels = (uiState.value as? LevelMapUiState.Content)?.levels
+            val level = levels?.find { it.id == levelId }
+            val gameState = gameViewModel.gameRound.collectAsStateWithLifecycle()
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text("Placeholder game: $levelId")
+                if (gameState.value != null) {
+                    GameBoardScreen(
+                        cardsList = gameState.value?.cards ?: emptyList(),
+                        onCardTap = gameViewModel::onCardTap,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
                 Button(onClick = { navController.popBackStack() }) {
                     Text("Back to levels")
                 }
             }
         }
-
     }
 }
