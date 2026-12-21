@@ -1,5 +1,6 @@
 package com.khaledamin.memorygame.presentation.game
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khaledamin.memorygame.domain.model.GameRound
@@ -29,9 +30,15 @@ class GameViewModel @Inject constructor(
 
 
     private var job : Job? = null
+    private var startAtMillis = 0L
+
+    var elapsedSeconds = 0
+        private set
 
     fun startRound(pairCount: Int) {
         job?.cancel()
+        startAtMillis = SystemClock.elapsedRealtime()
+        elapsedSeconds = 0
         _gameRound.value = createGameRoundUseCase.invoke(pairCount)
     }
 
@@ -39,7 +46,14 @@ class GameViewModel @Inject constructor(
         if (_gameRound.value?.isResolving == true || _gameRound.value?.isComplete == true) return
         val currentRound = _gameRound.value ?: return
         val revealedRound = revealCardUseCase.invoke(currentRound, cardId)
-        _gameRound.value = matchCardUseCase.invoke(revealedRound)
+
+
+       val updatedRound = matchCardUseCase.invoke(revealedRound)
+        if (updatedRound.isComplete){
+            elapsedSeconds = ((SystemClock.elapsedRealtime() - startAtMillis) / 1000).toInt()
+        }
+        _gameRound.value = updatedRound
+
         if (_gameRound.value?.isResolving == true){
             job = viewModelScope.launch {
                 delay(800L.milliseconds)

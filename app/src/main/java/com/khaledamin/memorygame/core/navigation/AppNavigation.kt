@@ -9,6 +9,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -18,11 +20,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.khaledamin.memorygame.domain.usecase.CalculateStarsUseCase
 import com.khaledamin.memorygame.presentation.game.GameBoardScreen
 import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapScreen
 import com.khaledamin.memorygame.presentation.levels.LevelMapUiState
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
+import com.khaledamin.memorygame.presentation.result.ResultsScreen
 import com.khaledamin.memorygame.utils.enums.AppRoutes
 
 @Composable
@@ -96,9 +100,16 @@ fun AppNavigation(
             arguments = listOf(navArgument("levelId") { type = NavType.StringType })
         ) { backStackEntry ->
             val levelId = backStackEntry.arguments?.getString("levelId").orEmpty()
-            val levels = (uiState.value as? LevelMapUiState.Content)?.levels
-            val level = levels?.find { it.id == levelId }
             val gameState = gameViewModel.gameRound.collectAsStateWithLifecycle()
+            LaunchedEffect(gameState.value?.isComplete) {
+                val round = gameState.value ?: return@LaunchedEffect
+
+                if(round.isComplete){
+                    navController.navigate("results/${levelId}/${round.turns}/${gameViewModel.elapsedSeconds}"){
+                        launchSingleTop = true
+                    }
+                }
+            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -116,6 +127,37 @@ fun AppNavigation(
                     Text("Back to levels")
                 }
             }
+        }
+        composable(
+            route = AppRoutes.RESULT,
+            arguments = listOf(
+                navArgument("levelId"){ type = NavType.StringType},
+                navArgument("turns") { type = NavType.IntType},
+                navArgument("elapsedSeconds"){ type = NavType.IntType}
+            )
+        ) { entry ->
+            val levelId = entry.arguments?.getString("levelId").orEmpty()
+            val turns = entry.arguments?.getInt("turns") ?: 0
+            val elapsedSeconds = entry.arguments?.getInt("elapsedSeconds") ?: 0
+
+            val level = (uiState.value as? LevelMapUiState.Content)?.levels?.find { it.id == levelId }
+            val calculatedStars = remember { CalculateStarsUseCase() }
+
+            if (level != null){
+                ResultsScreen(
+                    stars = calculatedStars(level, turns, elapsedSeconds),
+                    onReplay = {
+                        gameViewModel.startRound(level.pairCount)
+                        navController.popBackStack()
+                    },
+                    onBackToTop = {
+                        navController.popBackStack(AppRoutes.MAP, false)
+                    },
+                    turns = turns,
+                    elapsedSeconds = elapsedSeconds
+                )
+            }
+
         }
     }
 }
