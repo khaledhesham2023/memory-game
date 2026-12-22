@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,7 +19,9 @@ fun ResultsScreen(
     turns:Int,
     elapsedSeconds: Int,
     onReplay: () -> Unit,
-    onBackToTop: () -> Unit
+    onBackToTop: () -> Unit,
+    saveState: ResultSaveState,
+    onRetrySave: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -34,6 +37,26 @@ fun ResultsScreen(
         )
         Text(text = "Turns: $turns")
         Text(text = "Time: $elapsedSeconds seconds")
+
+        when(saveState){
+            ResultSaveState.Idle -> Unit
+            ResultSaveState.Saving -> {
+                CircularProgressIndicator()
+                Text("Saving progress...")
+            }
+
+            ResultSaveState.Saved -> {
+                Text("Progress saved")
+            }
+
+            is ResultSaveState.Error -> {
+                Text(saveState.message)
+
+                Button(onClick = onRetrySave) {
+                    Text("Retry save")
+                }
+            }
+        }
 
         Button(onClick = onReplay) {
             Text("Replay")

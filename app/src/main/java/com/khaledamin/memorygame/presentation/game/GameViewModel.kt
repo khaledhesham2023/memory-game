@@ -3,7 +3,10 @@ package com.khaledamin.memorygame.presentation.game
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.khaledamin.memorygame.domain.analytics.GameEvents
 import com.khaledamin.memorygame.domain.model.GameRound
+import com.khaledamin.memorygame.domain.model.Level
+import com.khaledamin.memorygame.domain.usecase.CalculateStarsUseCase
 import com.khaledamin.memorygame.domain.usecase.CreateGameRoundUseCase
 import com.khaledamin.memorygame.domain.usecase.MatchCardUseCase
 import com.khaledamin.memorygame.domain.usecase.ResolveMismatchUseCase
@@ -22,24 +25,29 @@ class GameViewModel @Inject constructor(
     private val createGameRoundUseCase: CreateGameRoundUseCase,
     private val matchCardUseCase: MatchCardUseCase,
     private val resolveMismatchUseCase: ResolveMismatchUseCase,
-    private val revealCardUseCase: RevealCardUseCase
+    private val revealCardUseCase: RevealCardUseCase,
+    private val calculateStars: CalculateStarsUseCase,
+    private val gameEvents: GameEvents
 ) : ViewModel() {
 
     private val _gameRound = MutableStateFlow<GameRound?>(null)
     val gameRound = _gameRound.asStateFlow()
-
-
     private var job : Job? = null
     private var startAtMillis = 0L
 
     var elapsedSeconds = 0
         private set
 
-    fun startRound(pairCount: Int) {
+    private var currentLevel: Level? = null
+
+    fun startRound(level: Level) {
         job?.cancel()
+        currentLevel = level
         startAtMillis = SystemClock.elapsedRealtime()
         elapsedSeconds = 0
-        _gameRound.value = createGameRoundUseCase.invoke(pairCount)
+        _gameRound.value = createGameRoundUseCase(level.pairCount)
+
+        gameEvents.levelStarted(level)
     }
 
     fun onCardTap(cardId: Int) {
@@ -51,6 +59,16 @@ class GameViewModel @Inject constructor(
        val updatedRound = matchCardUseCase.invoke(revealedRound)
         if (updatedRound.isComplete){
             elapsedSeconds = ((SystemClock.elapsedRealtime() - startAtMillis) / 1000).toInt()
+
+            currentLevel?.let {level ->
+                val stars = calculateStars(
+                    level = level,
+                    turns = updatedRound.turns,
+                    elapsedSeconds = elapsedSeconds
+                )
+
+                gameEvents.levelCompleted(level, stars)
+            }
         }
         _gameRound.value = updatedRound
 

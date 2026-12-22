@@ -7,6 +7,7 @@ import com.khaledamin.memorygame.domain.usecase.GetLevelCompletedStarsUseCase
 import com.khaledamin.memorygame.domain.usecase.GetLevelsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -30,13 +31,15 @@ class LevelMapViewModel @Inject constructor(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<LevelMapUiState>(LevelMapUiState.Loading)
     val uiState = _uiState.asStateFlow()
+    var loadJob: Job? = null
 
     init {
         loadLevels()
     }
 
     fun loadLevels() {
-        viewModelScope.launch {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             _uiState.value = LevelMapUiState.Loading
 
             try {

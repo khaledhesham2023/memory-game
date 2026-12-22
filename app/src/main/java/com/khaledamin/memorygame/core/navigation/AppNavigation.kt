@@ -10,6 +10,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,13 +27,16 @@ import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapScreen
 import com.khaledamin.memorygame.presentation.levels.LevelMapUiState
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
+import com.khaledamin.memorygame.presentation.result.ResultSaveState
 import com.khaledamin.memorygame.presentation.result.ResultsScreen
+import com.khaledamin.memorygame.presentation.result.ResultsViewModel
 import com.khaledamin.memorygame.utils.enums.AppRoutes
 
 @Composable
 fun AppNavigation(
     levelViewModel: LevelMapViewModel,
-    gameViewModel: GameViewModel
+    gameViewModel: GameViewModel,
+    resultsViewModel: ResultsViewModel
 ) {
     val navController = rememberNavController()
     val uiState = levelViewModel.uiState.collectAsStateWithLifecycle()
@@ -86,7 +90,8 @@ fun AppNavigation(
                             levels = state.levels,
                             completedStars = state.completedStars,
                             onLevelSelected = { level ->
-                                gameViewModel.startRound(level.pairCount)
+                                resultsViewModel.reset()
+                                gameViewModel.startRound(level)
                                 navController.navigate("game/${level.id}")
                             },
                             modifier = Modifier.weight(1f)
@@ -143,18 +148,31 @@ fun AppNavigation(
             val level = (uiState.value as? LevelMapUiState.Content)?.levels?.find { it.id == levelId }
             val calculatedStars = remember { CalculateStarsUseCase() }
 
+            val resultsSavedState by resultsViewModel.saveState.collectAsStateWithLifecycle()
+
             if (level != null){
+                LaunchedEffect(entry.id) {
+                    if (resultsViewModel.saveState.value == ResultSaveState.Idle) {
+                        resultsViewModel.saveCompletedRound(
+                            level = level, turns = turns, elapsedSeconds = elapsedSeconds
+                        )
+                    }
+                }
                 ResultsScreen(
                     stars = calculatedStars(level, turns, elapsedSeconds),
                     onReplay = {
-                        gameViewModel.startRound(level.pairCount)
+                        resultsViewModel.reset()
+                        gameViewModel.startRound(level)
                         navController.popBackStack()
                     },
                     onBackToTop = {
                         navController.popBackStack(AppRoutes.MAP, false)
+                        levelViewModel.loadLevels()
                     },
                     turns = turns,
-                    elapsedSeconds = elapsedSeconds
+                    elapsedSeconds = elapsedSeconds,
+                    saveState = resultsSavedState,
+                    onRetrySave = resultsViewModel::retrySave
                 )
             }
 

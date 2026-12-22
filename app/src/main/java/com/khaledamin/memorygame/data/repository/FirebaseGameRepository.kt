@@ -41,6 +41,9 @@ class FirebaseGameRepository(
     }
 
     override suspend fun getCompletedLevelStars(): Map<String, Int> =  resultDataSource.getCompletedLevelStars()
+    override suspend fun getPlayerId(): String {
+        return resultDataSource.getPlayerId()
+    }
 
 
 }

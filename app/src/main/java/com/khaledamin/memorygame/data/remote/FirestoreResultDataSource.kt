@@ -23,10 +23,13 @@ class FirestoreResultDataSource(
             "stars" to result.stars
         )
 
+        val resultId = "${result.levelId}_${result.completedAtEpochMillis}"
+
         firestore.collection("players")
             .document(playerId)
             .collection("results")
-            .add(resultFields)
+            .document(resultId)
+            .set(resultFields)
             .await()
 
     }
@@ -46,5 +49,8 @@ class FirestoreResultDataSource(
 
         return starsByLevel.groupBy(keySelector = { it.first }, valueTransform = { it.second})
             .mapValues { (_,stars) -> stars.maxOrNull() ?: 0}
+    }
+    suspend fun getPlayerId(): String {
+       return authDataSource.getOrCreatePlayerId()
     }
 }
