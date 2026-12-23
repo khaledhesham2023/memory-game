@@ -1,10 +1,12 @@
 package com.khaledamin.memorygame.core.navigation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -14,7 +16,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -30,6 +35,7 @@ import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
 import com.khaledamin.memorygame.presentation.result.ResultSaveState
 import com.khaledamin.memorygame.presentation.result.ResultsScreen
 import com.khaledamin.memorygame.presentation.result.ResultsViewModel
+import com.khaledamin.memorygame.presentation.theme.getEnvironmentTheme
 import com.khaledamin.memorygame.utils.enums.AppRoutes
 
 @Composable
@@ -75,7 +81,7 @@ fun AppNavigation(
                             levels = emptyList(),
                             completedStars = emptyMap(),
                             onLevelSelected = {},
-                            modifier =  Modifier.weight(1f)
+                            modifier = Modifier.weight(1f)
                         )
                         Button(onClick = levelViewModel::loadLevels, content = { Text("Retry") })
                     }
@@ -106,11 +112,14 @@ fun AppNavigation(
         ) { backStackEntry ->
             val levelId = backStackEntry.arguments?.getString("levelId").orEmpty()
             val gameState = gameViewModel.gameRound.collectAsStateWithLifecycle()
+            val level =
+                (uiState.value as? LevelMapUiState.Content)?.levels?.find { it.id == levelId }
+            val theme = getEnvironmentTheme(level?.environmentId.orEmpty())
             LaunchedEffect(gameState.value?.isComplete) {
                 val round = gameState.value ?: return@LaunchedEffect
 
-                if(round.isComplete){
-                    navController.navigate("results/${levelId}/${round.turns}/${gameViewModel.elapsedSeconds}"){
+                if (round.isComplete) {
+                    navController.navigate("results/${levelId}/${round.turns}/${gameViewModel.elapsedSeconds}") {
                         launchSingleTop = true
                     }
                 }
@@ -118,12 +127,22 @@ fun AppNavigation(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                theme.backgroundColor,
+                                lerp(theme.backgroundColor, theme.primaryColor, 0.35f)
+                            )
+                        )
+                    )
+                    .safeDrawingPadding()
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (gameState.value != null) {
                     GameBoardScreen(
                         cardsList = gameState.value?.cards ?: emptyList(),
+                        environmentId = level?.environmentId.orEmpty(),
                         onCardTap = gameViewModel::onCardTap,
                         modifier = Modifier.weight(1f)
                     )
@@ -136,21 +155,22 @@ fun AppNavigation(
         composable(
             route = AppRoutes.RESULT,
             arguments = listOf(
-                navArgument("levelId"){ type = NavType.StringType},
-                navArgument("turns") { type = NavType.IntType},
-                navArgument("elapsedSeconds"){ type = NavType.IntType}
+                navArgument("levelId") { type = NavType.StringType },
+                navArgument("turns") { type = NavType.IntType },
+                navArgument("elapsedSeconds") { type = NavType.IntType }
             )
         ) { entry ->
             val levelId = entry.arguments?.getString("levelId").orEmpty()
             val turns = entry.arguments?.getInt("turns") ?: 0
             val elapsedSeconds = entry.arguments?.getInt("elapsedSeconds") ?: 0
 
-            val level = (uiState.value as? LevelMapUiState.Content)?.levels?.find { it.id == levelId }
+            val level =
+                (uiState.value as? LevelMapUiState.Content)?.levels?.find { it.id == levelId }
             val calculatedStars = remember { CalculateStarsUseCase() }
 
             val resultsSavedState by resultsViewModel.saveState.collectAsStateWithLifecycle()
 
-            if (level != null){
+            if (level != null) {
                 LaunchedEffect(entry.id) {
                     if (resultsViewModel.saveState.value == ResultSaveState.Idle) {
                         resultsViewModel.saveCompletedRound(

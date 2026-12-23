@@ -8,37 +8,58 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.khaledamin.memorygame.domain.model.GameCard
+import com.khaledamin.memorygame.presentation.theme.getCardBack
+import com.khaledamin.memorygame.presentation.theme.getCardFace
+import com.khaledamin.memorygame.presentation.theme.getEnvironmentTheme
 
 
 @Composable
 fun GameBoardScreen(
     cardsList: List<GameCard>,
+    environmentId: String,
     onCardTap: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val theme = getEnvironmentTheme(environmentId)
+    val cardBack = getCardBack(environmentId)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 72.dp),
         modifier = modifier
     ) {
-        items(cardsList){
-            val state = when{
-                it.isMatched -> "Matched card [${it.pairId}]"
-                it.isFaceUp -> "Card [${it.pairId}]"
+        items(cardsList, key = {it.id}){ card ->
+            val face = getCardFace(environmentId,card.pairId)
+            val isRevealed = card.isFaceUp || card.isMatched
+            val description = when {
+                card.isMatched -> "Matched card [${face.label}]"
+                card.isFaceUp -> "Card [${face.label}]"
                 else -> "Hidden card"
             }
-            Card(onClick = { onCardTap(it.id)}, modifier = Modifier.padding(8.dp).semantics { contentDescription = state}) {
+
+            Card(
+                onClick = { onCardTap(card.id)},
+                modifier = Modifier.padding(8.dp).semantics { contentDescription = description},
+                colors = CardDefaults.cardColors(
+                    containerColor = if(isRevealed) Color.White else theme.primaryColor,
+                    contentColor = Color(0xFF212121)
+                )) {
                 Box(modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
                     contentAlignment = Alignment.Center,
                     content = {
-                        Text(text = if (it.isFaceUp || it.isMatched) it.pairId.toString() else "?")
+                        Text(
+                            text = if (isRevealed) face.symbol else cardBack,
+                            fontSize = 32.sp,
+                            )
                     })
             }
         }

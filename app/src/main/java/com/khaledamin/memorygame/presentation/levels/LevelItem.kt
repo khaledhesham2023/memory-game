@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.khaledamin.memorygame.domain.model.Level
 import com.khaledamin.memorygame.presentation.theme.getEnvironmentTheme
@@ -33,7 +34,7 @@ fun LevelItem(
     }
 
     val status = when {
-        isLocked -> "Locked"
+        isLocked -> "\uD83D\uDD12 Locked"
         completedStars != null -> "Completed $completedStars stars"
         else -> "Available"
     }
@@ -51,7 +52,9 @@ fun LevelItem(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = theme.backgroundColor,
-            contentColor = textColor
+            contentColor = textColor,
+            disabledContainerColor = theme.backgroundColor.copy(alpha = 0.6f),
+            disabledContentColor = textColor.copy(alpha = 0.6f)
         )
     ) {
         Row(
@@ -67,6 +70,31 @@ fun LevelItem(
                 Text(status)
             }
             Text("Level ${level.number}")
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewLevelItem(){
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("desert", "space_planets", "snow").forEach { environment ->
+            listOf(false,true).forEach { locked ->
+                LevelItem(
+                    level = Level(
+                        id = "preview",
+                        number = 1,
+                        environmentId = environment,
+                        title = environment,
+                        pairCount = 10,
+                        turnTarget = 15,
+                        timeTargetSeconds = 120
+                    ),
+                    isLocked = locked,
+                    completedStars = null,
+                    onClick = {}
+                )
+            }
         }
     }
 }
