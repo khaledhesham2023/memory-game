@@ -116,13 +116,42 @@ Finish each day's completion check before starting the next day. Resolve blocker
 
 **Done when:** the full flow works from a clean install and common network/error cases have clear behavior, with no known release blocker.
 
-## Day 7 — Stabilize and package
+## Day 7 — Themes, colors, and packaging
 
-1. Fix remaining release blockers and confirm Firestore rules match the schema.
-2. Verify debug and release builds, app label/icon, and Firebase configuration.
-3. Run the acceptance checklist below on the final candidate and record limitations.
-4. Document Firebase Console setup, schema, and build steps.
-5. Produce a shareable APK or handoff build if Android signing is available.
+### Theme palette and imagery
+
+Use each environment's palette throughout its map cards and game screen. The following motifs are starting points for the artwork.
+
+| Environment | Main color | Example imagery |
+| --- | --- | --- |
+| Desert | Yellow | Dunes, cactus, sun |
+| Candies | Pink | Lollipops, cupcakes, sweets |
+| Oceans | Blue | Waves, shells, fish |
+| Space | Black | Stars, planets, rockets |
+| Volcanoes | Red | Lava, craters, flames |
+| Forest | Green | Trees, leaves, mushrooms |
+| Factories | Orange | Gears, pipes, machinery |
+| Snow | White | Snowflakes, snowmen, ice |
+| Swamp | Brown | Reeds, frogs, muddy water |
+| Dreams | Purple | Moons, clouds, magical stars |
+| Mountains | Grey | Peaks, rocks, hiking trails |
+| Sky | Light blue | Clouds, birds, balloons |
+
+Use the existing environment IDs in the agreed game design to select artwork and colors. Keep theme resources in the presentation layer so game rules remain independent of Compose.
+
+### Steps
+
+1. Collect or create themed card images and backgrounds for all 12 environments. Store drawable resources with consistent names and sizes.
+2. Replace numbers on revealed cards with images from the selected environment. Both cards in a pair must show the same image. For the special round, use images collected from earlier levels in that environment.
+3. Replace the `?` on face down cards with a themed card back image. Use the same back for every card in a round so it does not reveal the pair.
+4. Apply the selected environment's background image or illustration to the game screen. Keep card faces, controls, and status text readable over it.
+5. Give each map item card a background matching its environment color and imagery. Preserve clear locked, available, and completed indicators.
+6. Check image scaling, contrast, accessibility labels, and layouts across screen sizes for all themes.
+7. Fix remaining release blockers and confirm Firestore rules match the schema.
+8. Verify debug and release builds, app label/icon, and Firebase configuration.
+9. Run the acceptance checklist below on the final candidate and record limitations.
+10. Document Firebase Console setup, schema, and build steps.
+11. Produce a shareable APK or handoff build if Android signing is available.
 
 **Done when:** acceptance checks are complete, setup/build notes are usable by another person, and a release candidate is available (or the signing requirement is clearly recorded).
 
@@ -131,6 +160,10 @@ Finish each day's completion check before starting the next day. Resolve blocker
 - [ ] App opens to the level map and shows available, locked, and completed levels.
 - [ ] A level can be started, played through, and restarted.
 - [ ] Matching, mismatch delay, turn count, and completion behavior are correct.
+- [ ] Revealed cards show matching images for the selected environment instead of numbers.
+- [ ] Face down cards show a themed image instead of `?` and do not reveal their pairs.
+- [ ] The game screen background matches the selected environment and remains readable.
+- [ ] Each map item card uses its environment color and imagery with clear progress indicators.
 - [ ] Results show agreed metrics and provide replay/map actions.
 - [ ] Progress persists and is reflected after returning to the map or relaunching.
 - [ ] Firebase failures are clear to the user; bundled levels keep play usable offline.
