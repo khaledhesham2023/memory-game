@@ -56,6 +56,9 @@ fun ResultsScreen(
                     Text("Retry save")
                 }
             }
+            is ResultSaveState.Waiting -> {
+                Text("Waiting for connection to save progress…")
+            }
         }
 
         Button(onClick = onReplay) {
