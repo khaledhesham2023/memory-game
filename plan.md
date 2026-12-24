@@ -155,6 +155,13 @@ Use the existing environment IDs in the agreed game design to select artwork and
 
 **Done when:** acceptance checks are complete, setup/build notes are usable by another person, and a release candidate is available (or the signing requirement is clearly recorded).
 
+### Additional Day 7 learning task — Shared list padding
+
+1. Learn how Jetpack Compose `CompositionLocal`, `CompositionLocalProvider`, and `Scaffold` inner padding work before changing the layout.
+2. Explore passing `Scaffold` content padding through a composition local on the Level Map / level selection screen.
+3. Apply the shared padding to the level list and verify that content stays clear of system bars and scaffold bars.
+4. Once the approach is understood and verified, reuse it on other list screens where appropriate. Check for duplicate padding.
+
 ## Acceptance checklist
 
 - [ ] App opens to the level map and shows available, locked, and completed levels.
@@ -174,3 +181,48 @@ Use the existing environment IDs in the agreed game design to select artwork and
 ## Scope controls
 
 If time gets tight, protect the end-to-end flow and reliable game rules first. Defer visual polish, extra level packs, sound, leaderboards, extra sign-in providers, and cloud-synced settings. Resolve Firebase identity and security rules early because they shape safe result storage.
+
+## Day 8 — Characters, timed stages, menus and sound
+
+### Planned work
+
+1. **Characters** — Use the character images supplied later to create a Lottie or Rive animation for each character in thinking, winning and losing poses. Choose the format after reviewing the source images.
+2. **Stage timer** — Add a countdown per stage to increase difficulty. Calculate stars using the time remaining. When time runs out, stop gameplay and automatically show a dialog with the character in its losing pose and a **Try again** button below it. Define stage durations and star thresholds before implementation.
+3. **Splash screen** — Add a splash screen with a loading progress bar. The background image will be provided later. Decide which startup work the bar represents.
+4. **Start screen** — Add a screen before the Level Map with **Start Game** and **Leaderboard** actions. Place a music toggle icon at the top right to mute or enable music. Define leaderboard ranking and its destination when implementing it.
+5. **Font** — Choose a playful, child-friendly font and apply it consistently while keeping text readable.
+6. **Music** — Add music for the main menu, level map and each environment. Respect the music toggle and handle screen changes and app pause/resume.
+7. **Locked levels** — When a locked level is tapped, show a top-positioned toast with the exact text “Complete previous stage to unlock the selected level.” Keep the level locked.
+8. **Fixed colors** — Use explicit game and environment colors so the game palette stays consistent regardless of Material 3 or device dynamic colors.
+9. **System UI** — Check status bars, navigation bars and display cutouts on phones. Apply appropriate insets so controls and text remain usable without hardware or system UI overlap.
+10. **Player data and progress** — Explain the current retrieval and saving workflow using the notes below. Verify it against the implementation as the new screens are added.
+11. **Transitions** — Add environment-specific transitions between the level map and stage. Examples will be provided when this task begins.
+12. **Board overlay** — Add an overlay between the environment background and cards so the cards stand out. Check contrast across all environments.
+13. **Sound effects and matches** — Add card-flip and match sounds. Make matched cards disappear instead of staying revealed, while preserving pair counts and round completion. Further details will be discussed when this task begins.
+
+14. **App icon** — Create and add a custom game launcher icon. Check its appearance on the phone launcher and in circular and adaptive icon previews. Icon artwork can be supplied or designed later.
+
+### Current player data and progress workflow
+
+1. The map requests levels through `GetLevelsUseCase` and `FirebaseGameRepository`. The repository reads Firestore's `levels` collection, ordered by `number`, and falls back to bundled levels when the remote list is empty or loading fails.
+2. `GetLevelCompletedStarsUseCase` reads locally pending results and requests completed stars from the repository. `FirebaseAuthDataSource` reuses the current Firebase user ID or signs in anonymously to obtain one.
+3. `FirestoreResultDataSource` reads `players/{playerId}/results`, groups results by level ID and keeps the highest star count for each level. The use case merges these with pending local results, keeping the higher value. If the remote request fails or times out, it uses the local pending results.
+4. `LevelMapViewModel` exposes levels and completed stars to the map. `LevelMapScreen` uses completed level IDs to determine which stages are unlocked and calculates the progress count.
+5. After a round, `ResultsViewModel` stores a pending result locally, obtains the player ID and saves the result through `SaveResultUseCase` to Firestore. The pending copy is removed after a successful save. Pending results can be retried through the existing retry flow.
+
+The current anonymous identity is associated with the app installation. Cross-device account recovery and leaderboard behavior are not established by this workflow.
+
+### Day 8 completion check
+
+- [ ] Character poses play at the appropriate moments, including timeout.
+- [ ] Countdown, retry and time-based stars behave correctly.
+- [ ] Splash and start screens lead to the map and the leaderboard action works.
+- [ ] Font, fixed colors, music toggle and environment audio are consistent.
+- [ ] Locked taps show the requested top toast and never open the stage.
+- [ ] Layouts respect system insets and remain usable across screen sizes.
+- [ ] Transitions and overlays work with all environment backgrounds.
+- [ ] Flip and match sounds play as intended, and disappearing matches still count toward completion.
+- [ ] Progress retrieval and saving are checked and documented.
+- [ ] The custom app icon displays correctly on the launcher.
+
+Asset-dependent tasks remain pending until the supplied images, transition examples and audio decisions are available.

@@ -2,16 +2,14 @@ package com.khaledamin.memorygame
 
 import com.khaledamin.memorygame.presentation.theme.getCardBack
 import com.khaledamin.memorygame.presentation.theme.getCardFace
+import com.khaledamin.memorygame.utils.enums.Environments
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class CardFacesTest {
 
-    private val environments = listOf(
-        "desert","candy","ocean","space_planets","volcano_fire","forest","factories","snow","swamp",
-        "dreams","mountains","sky_clouds"
-    )
+    private val environments = Environments.entries.map { it.id }
 
     @Test
     fun everyEnvironmentHas20DifferentFaces(){

@@ -1,22 +1,31 @@
 package com.khaledamin.memorygame.presentation.levels
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.khaledamin.memorygame.domain.model.Level
-import com.khaledamin.memorygame.presentation.theme.getEnvironmentTheme
+import com.khaledamin.memorygame.presentation.theme.getEnvironmentBackground
+import com.khaledamin.memorygame.utils.enums.Environments
 
 @Composable
 fun LevelItem(
@@ -26,16 +35,13 @@ fun LevelItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ){
-    val theme = getEnvironmentTheme(level.environmentId)
-    val textColor = if (theme.backgroundColor.luminance() < 0.5) {
-        Color.White
-    } else {
-        Color(0xFF212121)
-    }
-
     val status = when {
         isLocked -> "\uD83D\uDD12 Locked"
-        completedStars != null -> "Completed $completedStars stars"
+        completedStars != null -> {
+            val stars = "★".repeat(completedStars.coerceIn(0,3))
+            val emptyStars = "☆".repeat(3 - completedStars.coerceIn(0,3))
+            "$stars$emptyStars $completedStars / 3 stars"
+        }
         else -> "Available"
     }
 
@@ -50,26 +56,74 @@ fun LevelItem(
         onClick = onClick,
         enabled = !isLocked,
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = theme.backgroundColor,
-            contentColor = textColor,
-            disabledContainerColor = theme.backgroundColor.copy(alpha = 0.6f),
-            disabledContentColor = textColor.copy(alpha = 0.6f)
-        )
+        shape = RoundedCornerShape(16.dp),
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .heightIn(min = 150.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(level.title)
-                Text("$difficulty · ${level.pairCount} pairs")
-                Text(status)
+            Image(
+                painter = painterResource(
+                    id = getEnvironmentBackground(level.environmentId)
+                ),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.BottomCenter,
+                modifier = Modifier.matchParentSize()
+            )
+
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Black.copy(alpha = if (isLocked) 0.65f else 0.05f),
+                                Color.Black.copy(alpha = if (isLocked) 0.75f else 0.30f),
+                                Color.Black.copy(alpha = if (isLocked) 0.95f else 0.80f)
+                            )
+                        )
+                    )
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomStart)
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+
+                    Text(
+                        text = level.title,
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        text = "$difficulty . ${level.pairCount} pairs",
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 14.sp
+                    )
+
+                    Text(
+                        text = status,
+                        color = when {
+                            isLocked ->  Color.LightGray
+                            completedStars != null -> Color(0xFFFFD54F)
+                            else -> Color(0xFFB9F6CA)
+                        },
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
-            Text("Level ${level.number}")
         }
     }
 }
@@ -78,7 +132,10 @@ fun LevelItem(
 @Composable
 fun PreviewLevelItem(){
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("desert", "space_planets", "snow").forEach { environment ->
+        listOf(
+            Environments.DESERT.id, Environments.SPACE_PLANETS.id,
+            Environments.SNOW.id
+        ).forEach { environment ->
             listOf(false,true).forEach { locked ->
                 LevelItem(
                     level = Level(

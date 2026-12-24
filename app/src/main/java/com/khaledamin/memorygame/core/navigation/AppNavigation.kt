@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -16,8 +17,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +40,7 @@ import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
 import com.khaledamin.memorygame.presentation.result.ResultSaveState
 import com.khaledamin.memorygame.presentation.result.ResultsScreen
 import com.khaledamin.memorygame.presentation.result.ResultsViewModel
+import com.khaledamin.memorygame.presentation.theme.getEnvironmentBackground
 import com.khaledamin.memorygame.presentation.theme.getEnvironmentTheme
 import com.khaledamin.memorygame.utils.enums.AppRoutes
 
@@ -127,19 +133,34 @@ fun AppNavigation(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                theme.backgroundColor,
-                                lerp(theme.backgroundColor, theme.primaryColor, 0.35f)
-                            )
-                        )
+                    .paint(
+                        painter = painterResource(
+                            id = getEnvironmentBackground(level?.environmentId.orEmpty())
+                        ),
+                        sizeToIntrinsics = false,
+                        contentScale = ContentScale.Crop,
+                        alignment = Alignment.BottomCenter
                     )
                     .safeDrawingPadding()
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (gameState.value != null) {
+                    val round = gameState.value
+                    val turns = round?.turns ?: 0
+                    val matchedPairs = (round?.cards?.count { it.isMatched } ?: 0) / 2
+                    val totalPairs = (round?.cards?.size ?: 0) / 2
+
+                    Text(
+                        text = "Turns: $turns · Pairs: $matchedPairs / $totalPairs",
+                        color = Color.White,
+                        modifier = Modifier
+                            .background(
+                                color = Color.Black.copy(alpha = 0.65f),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            .padding(horizontal = 16.dp, vertical = 10.dp)
+                    )
                     GameBoardScreen(
                         cardsList = gameState.value?.cards ?: emptyList(),
                         environmentId = level?.environmentId.orEmpty(),

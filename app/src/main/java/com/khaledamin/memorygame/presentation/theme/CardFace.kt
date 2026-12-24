@@ -1,5 +1,7 @@
 package com.khaledamin.memorygame.presentation.theme
 
+import com.khaledamin.memorygame.utils.enums.Environments
+
 data class CardFace(
     val symbol: String,
     val label: String
@@ -93,20 +95,36 @@ private val skyFaces = faces(
     "🎐 Wind chime", "🌪️ Tornado", "🦆 Duck", "❄️ Snowflake", "🐞 Ladybug"
 )
 
+private val dataFaces = faces(
+    "💻 Laptop", "🖥️ Desktop", "⌨️ Keyboard", "🖱️ Mouse", "💾 Disk",
+    "💿 CD", "📀 DVD", "🖨️ Printer", "📱 Smartphone", "📲 Mobile device",
+    "📡 Antenna", "🔋 Battery", "🔌 Plug", "⚙️ Gear", "🤖 Robot",
+    "🕹️ Joystick", "📷 Camera", "🎥 Video camera", "📟 Pager", "🧮 Abacus"
+)
+
+private val darknessFaces = faces(
+    "🦇 Bat", "👻 Ghost", "🌑 New moon", "🕷️ Spider", "🕸️ Spider web",
+    "🦉 Owl", "🐈‍⬛ Black cat", "🕯️ Candle", "⚰️ Coffin", "🦴 Bone",
+    "💀 Skull", "🔮 Crystal ball", "🪦 Gravestone", "🪶 Feather", "🦂 Scorpion",
+    "🐍 Snake", "🌫️ Fog", "🏚️ Haunted house", "🗝️ Old key", "🪰 Fly"
+)
+
 fun getCardFace(environmentId: String, pairId: Int): CardFace {
     val faces = when (environmentId) {
-        "desert" -> desertFaces
-        "candy" -> candyFaces
-        "ocean" -> oceanFaces
-        "space_planets" -> spaceFaces
-        "volcano_fire" -> volcanoFaces
-        "forest" -> forestFaces
-        "factories" -> factoryFaces
-        "snow" -> snowFaces
-        "swamp" -> swampFaces
-        "dreams" -> dreamFaces
-        "mountains" -> mountainFaces
-        "sky_clouds" -> skyFaces
+        Environments.DESERT.id -> desertFaces
+        Environments.CANDY.id -> candyFaces
+        Environments.OCEAN.id -> oceanFaces
+        Environments.SPACE_PLANETS.id -> spaceFaces
+        Environments.VOLCANO_FIRE.id -> volcanoFaces
+        Environments.FOREST.id -> forestFaces
+        Environments.FACTORIES.id -> factoryFaces
+        Environments.SNOW.id -> snowFaces
+        Environments.SWAMP.id -> swampFaces
+        Environments.DREAMS.id -> dreamFaces
+        Environments.MOUNTAINS.id -> mountainFaces
+        Environments.SKY_CLOUDS.id -> skyFaces
+        Environments.DATA.id -> dataFaces
+        Environments.DARKNESS.id -> darknessFaces
         else -> emptyList()
     }
     val number = (pairId + 1).toString()
@@ -114,17 +132,19 @@ fun getCardFace(environmentId: String, pairId: Int): CardFace {
 }
 
 fun getCardBack(environmentId: String): String = when(environmentId){
-    "desert" -> "🌅"
-    "candy" -> "🎁"
-    "ocean" -> "🌊"
-    "space_planets" -> "🌌"
-    "volcano_fire" -> "🌋"
-    "forest" -> "🌲"
-    "factories" -> "🏭"
-    "snow" -> "❄️"
-    "swamp" -> "🐊"
-    "dreams" -> "💤"
-    "mountains" -> "⛰️"
-    "sky_clouds" -> "🌈"
+    Environments.DESERT.id -> "🌅"
+    Environments.CANDY.id -> "🎁"
+    Environments.OCEAN.id -> "🌊"
+    Environments.SPACE_PLANETS.id -> "🌌"
+    Environments.VOLCANO_FIRE.id -> "🌋"
+    Environments.FOREST.id -> "🌲"
+    Environments.FACTORIES.id -> "🏭"
+    Environments.SNOW.id -> "❄️"
+    Environments.SWAMP.id -> "🐊"
+    Environments.DREAMS.id -> "💤"
+    Environments.MOUNTAINS.id -> "⛰️"
+    Environments.SKY_CLOUDS.id -> "🌈"
+    Environments.DATA.id -> "\uD83D\uDFE9"
+    Environments.DARKNESS.id -> "\uD83C\uDF18"
     else -> "?"
 }

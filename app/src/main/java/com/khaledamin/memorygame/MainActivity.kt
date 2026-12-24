@@ -5,9 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.lifecycleScope
 import com.khaledamin.memorygame.core.navigation.AppNavigation
 import com.khaledamin.memorygame.domain.usecase.RetryPendingResultsUseCase
+import com.khaledamin.memorygame.presentation.composition.localScaffoldPadding
 import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
 import com.khaledamin.memorygame.presentation.result.ResultsViewModel
@@ -34,7 +37,17 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             MemoryGameTheme {
-                AppNavigation(levelViewModel = levelViewModel, gameViewModel = gameViewModel, resultsViewModel = resultsViewModel)
+                Scaffold { innerPadding ->
+                    CompositionLocalProvider(
+                        localScaffoldPadding provides innerPadding
+                    ) {
+                        AppNavigation(
+                            levelViewModel = levelViewModel,
+                            gameViewModel = gameViewModel,
+                            resultsViewModel = resultsViewModel
+                        )
+                    }
+                }
             }
         }
     }

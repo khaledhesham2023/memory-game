@@ -45,8 +45,12 @@ class GameViewModel @Inject constructor(
         currentLevel = level
         startAtMillis = SystemClock.elapsedRealtime()
         elapsedSeconds = 0
-        _gameRound.value = createGameRoundUseCase(level.pairCount)
-
+        val isSpecialRound = level.number % 20 == 0
+        _gameRound.value =
+            createGameRoundUseCase(
+                pairCount = level.pairCount,
+                isSpecialRound = isSpecialRound
+            )
         gameEvents.levelStarted(level)
     }
 
