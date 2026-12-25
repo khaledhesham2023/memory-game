@@ -55,7 +55,6 @@ fun LevelItem(
 
     Card(
         onClick = onClick,
-        enabled = !isLocked,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
     ) {
