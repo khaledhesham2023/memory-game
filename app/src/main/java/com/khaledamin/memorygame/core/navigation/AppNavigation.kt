@@ -1,13 +1,10 @@
 package com.khaledamin.memorygame.core.navigation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -17,14 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.paint
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -32,7 +22,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.khaledamin.memorygame.domain.usecase.CalculateStarsUseCase
-import com.khaledamin.memorygame.presentation.game.GameBoardScreen
+import com.khaledamin.memorygame.presentation.game.GameScreen
 import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapScreen
 import com.khaledamin.memorygame.presentation.levels.LevelMapUiState
@@ -40,8 +30,6 @@ import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
 import com.khaledamin.memorygame.presentation.result.ResultSaveState
 import com.khaledamin.memorygame.presentation.result.ResultsScreen
 import com.khaledamin.memorygame.presentation.result.ResultsViewModel
-import com.khaledamin.memorygame.presentation.theme.getEnvironmentBackground
-import com.khaledamin.memorygame.presentation.theme.getEnvironmentTheme
 import com.khaledamin.memorygame.utils.enums.AppRoutes
 
 @Composable
@@ -120,7 +108,6 @@ fun AppNavigation(
             val gameState = gameViewModel.gameRound.collectAsStateWithLifecycle()
             val level =
                 (uiState.value as? LevelMapUiState.Content)?.levels?.find { it.id == levelId }
-            val theme = getEnvironmentTheme(level?.environmentId.orEmpty())
             LaunchedEffect(gameState.value?.isComplete) {
                 val round = gameState.value ?: return@LaunchedEffect
 
@@ -130,48 +117,13 @@ fun AppNavigation(
                     }
                 }
             }
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .paint(
-                        painter = painterResource(
-                            id = getEnvironmentBackground(level?.environmentId.orEmpty())
-                        ),
-                        sizeToIntrinsics = false,
-                        contentScale = ContentScale.Crop,
-                        alignment = Alignment.BottomCenter
-                    )
-                    .safeDrawingPadding()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (gameState.value != null) {
-                    val round = gameState.value
-                    val turns = round?.turns ?: 0
-                    val matchedPairs = (round?.cards?.count { it.isMatched } ?: 0) / 2
-                    val totalPairs = (round?.cards?.size ?: 0) / 2
+            GameScreen(
+                environmentId = level?.environmentId.orEmpty(),
+                round = gameState.value,
+                onCardTap = gameViewModel::onCardTap,
+                onBack = { navController.popBackStack() }
+            )
 
-                    Text(
-                        text = "Turns: $turns · Pairs: $matchedPairs / $totalPairs",
-                        color = Color.White,
-                        modifier = Modifier
-                            .background(
-                                color = Color.Black.copy(alpha = 0.65f),
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                            .padding(horizontal = 16.dp, vertical = 10.dp)
-                    )
-                    GameBoardScreen(
-                        cardsList = gameState.value?.cards ?: emptyList(),
-                        environmentId = level?.environmentId.orEmpty(),
-                        onCardTap = gameViewModel::onCardTap,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Button(onClick = { navController.popBackStack() }) {
-                    Text("Back to levels")
-                }
-            }
         }
         composable(
             route = AppRoutes.RESULT,

@@ -34,14 +34,15 @@ fun LevelItem(
     completedStars: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     val status = when {
         isLocked -> "\uD83D\uDD12 Locked"
         completedStars != null -> {
-            val stars = "★".repeat(completedStars.coerceIn(0,3))
-            val emptyStars = "☆".repeat(3 - completedStars.coerceIn(0,3))
+            val stars = "★".repeat(completedStars.coerceIn(0, 3))
+            val emptyStars = "☆".repeat(3 - completedStars.coerceIn(0, 3))
             "$stars$emptyStars $completedStars / 3 stars"
         }
+
         else -> "Available"
     }
 
@@ -115,7 +116,7 @@ fun LevelItem(
                     Text(
                         text = status,
                         color = when {
-                            isLocked ->  Color.LightGray
+                            isLocked -> Color.LightGray
                             completedStars != null -> Color(0xFFFFD54F)
                             else -> Color(0xFFB9F6CA)
                         },
@@ -128,28 +129,44 @@ fun LevelItem(
     }
 }
 
-@Preview
+@Preview(widthDp = 1080, heightDp = 2250)
 @Composable
-fun PreviewLevelItem(){
+fun PreviewLevelItem() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(
-            Environments.DESERT.id, Environments.SPACE_PLANETS.id,
-            Environments.SNOW.id
-        ).forEach { environment ->
-            listOf(false,true).forEach { locked ->
+        Environments.entries.forEach { environment ->
+            val level = Level(
+                id = "preview",
+                number = 1,
+                environmentId = environment.id,
+                title = environment.id,
+                pairCount = 10,
+                turnTarget = 15,
+                timeTargetSeconds = 120
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Available
                 LevelItem(
-                    level = Level(
-                        id = "preview",
-                        number = 1,
-                        environmentId = environment,
-                        title = environment,
-                        pairCount = 10,
-                        turnTarget = 15,
-                        timeTargetSeconds = 120
-                    ),
-                    isLocked = locked,
+                    level = level,
+                    isLocked = false,
                     completedStars = null,
-                    onClick = {}
+                    onClick = {},
+                    modifier = Modifier.weight(1f)
+                )
+                // Completed
+                LevelItem(
+                    level = level,
+                    isLocked = false,
+                    completedStars = 2,
+                    onClick = {},
+                    modifier = Modifier.weight(1f)
+                )
+                // Locked
+                LevelItem(
+                    level = level,
+                    isLocked = true,
+                    completedStars = null,
+                    onClick = {},
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
