@@ -2,13 +2,17 @@ package com.khaledamin.memorygame.presentation.game
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +24,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
+import com.khaledamin.memorygame.presentation.character.CharacterAnimation
+import com.khaledamin.memorygame.presentation.character.CharacterMood
 import com.khaledamin.memorygame.domain.model.GameCard
 import com.khaledamin.memorygame.domain.model.GameRound
 import com.khaledamin.memorygame.presentation.theme.getEnvironmentBackground
@@ -30,8 +36,30 @@ fun GameScreen(
     environmentId: String,
     round: GameRound?,
     onCardTap: (Int) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    remainingSeconds: Int = 0,
+    isTimedOut: Boolean = false,
+    onRetry: () -> Unit = {}
 ) {
+    if (isTimedOut){
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Time is up!")},
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CharacterAnimation(CharacterMood.Losing, Modifier.height(140.dp))
+                    Text("Try again")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = onRetry) {
+                    Text("Try again")
+                }
+            }
+
+
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -50,8 +78,10 @@ fun GameScreen(
             val matchedPairs = round.cards.count { it.isMatched } / 2
             val totalPairs = round.cards.size / 2
 
-            Text(
-                text = "Turns: ${round.turns} · Pairs: $matchedPairs / $totalPairs",
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CharacterAnimation(CharacterMood.Idle, Modifier.height(48.dp))
+                Text(
+                text = "Time: $remainingSeconds · Turns: ${round.turns} · Pairs: $matchedPairs / $totalPairs",
                 color = Color.White,
                 modifier = Modifier
                     .background(
@@ -60,6 +90,7 @@ fun GameScreen(
                     )
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             )
+            }
             GameBoardScreen(
                 cardsList = round.cards,
                 environmentId = environmentId,

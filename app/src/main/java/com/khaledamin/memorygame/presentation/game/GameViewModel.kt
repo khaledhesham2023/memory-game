@@ -33,7 +33,14 @@ class GameViewModel @Inject constructor(
     private val _gameRound = MutableStateFlow<GameRound?>(null)
     val gameRound = _gameRound.asStateFlow()
     private var job : Job? = null
+    private var timerJob: Job? = null
+
     private var startAtMillis = 0L
+    private val _remainingSeconds = MutableStateFlow(0)
+    val remainingSeconds = _remainingSeconds.asStateFlow()
+
+    private val _isTimedOut = MutableStateFlow(false)
+    val isTimedOut = _isTimedOut.asStateFlow()
 
     var elapsedSeconds = 0
         private set
@@ -42,26 +49,39 @@ class GameViewModel @Inject constructor(
 
     fun startRound(level: Level) {
         job?.cancel()
+        _isTimedOut.value = false
         currentLevel = level
         startAtMillis = SystemClock.elapsedRealtime()
         elapsedSeconds = 0
+        _remainingSeconds.value = level.timeTargetSeconds
         val isSpecialRound = level.number % 20 == 0
         _gameRound.value =
             createGameRoundUseCase(
                 pairCount = level.pairCount,
                 isSpecialRound = isSpecialRound
             )
+        startTimer(level.timeTargetSeconds)
         gameEvents.levelStarted(level)
     }
 
     fun onCardTap(cardId: Int) {
+        if (_isTimedOut.value) return
         if (_gameRound.value?.isResolving == true || _gameRound.value?.isComplete == true) return
         val currentRound = _gameRound.value ?: return
+        val level = currentLevel ?: return
+        if (SystemClock.elapsedRealtime() - startAtMillis >= level.timeTargetSeconds * 1000L) {
+            _remainingSeconds.value = 0
+            _isTimedOut.value = true
+            job?.cancel()
+            timerJob?.cancel()
+            return
+        }
         val revealedRound = revealCardUseCase.invoke(currentRound, cardId)
 
 
        val updatedRound = matchCardUseCase.invoke(revealedRound)
         if (updatedRound.isComplete){
+            timerJob?.cancel()
             elapsedSeconds = ((SystemClock.elapsedRealtime() - startAtMillis) / 1000).toInt()
 
             currentLevel?.let {level ->
@@ -82,6 +102,26 @@ class GameViewModel @Inject constructor(
                 _gameRound.value?.let {
                     _gameRound.value = resolveMismatchUseCase.invoke(it)
                 }
+            }
+        }
+    }
+
+    private fun startTimer(durationSeconds: Int) {
+        timerJob?.cancel()
+        timerJob = viewModelScope.launch {
+            while (true) {
+                val elapsed = (SystemClock.elapsedRealtime() - startAtMillis) / 1000
+                val remaining = (durationSeconds - elapsed).coerceAtLeast(0)
+
+                _remainingSeconds.value = remaining.toInt()
+
+                if (remaining == 0L) {
+                    _isTimedOut.value = true
+                    job?.cancel()
+                    break
+                }
+
+                delay(200L.milliseconds)
             }
         }
     }

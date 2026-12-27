@@ -9,12 +9,13 @@ class CalculateStarsUseCase @Inject constructor() {
         turns: Int,
         elapsedSeconds: Int
     ): Int {
-        val metTurnTarget = turns <= level.turnTarget
-        val metTimeTarget = elapsedSeconds <= level.timeTargetSeconds
+        val duration = level.timeTargetSeconds
+        val remaining = duration - elapsedSeconds
 
         return when {
-            metTimeTarget && metTurnTarget -> 3
-            metTimeTarget || metTurnTarget -> 2
+            remaining <= 0 -> 0
+            remaining * 100L >= duration * 50L -> 3
+            remaining * 100L >= duration * 20L -> 2
             else -> 1
         }
     }

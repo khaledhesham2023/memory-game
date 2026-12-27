@@ -1,0 +1,107 @@
+﻿<!doctype html>
+<meta charset="utf-8">
+<title>Character motion preview</title>
+<style>
+body{font:16px system-ui;background:#e8edf4;color:#242938;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:28px}
+section{background:white;border-radius:16px;padding:16px;text-align:center}
+canvas{display:block;background:#f5f7fa;border-radius:12px}
+button{margin-top:10px;padding:8px 16px;cursor:pointer}
+</style>
+<script>
+const images = ["idle_0","win_4","win_3","lose_1","win_0"].map(n=>{
+ const i=new Image();i.src="../app/src/main/res/drawable-nodpi/sprite_"+n+".png";return i;
+});
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+function draw(c,img,breath,crouch=0,lean=0,lift=0,opacity=1){
+ if(!img.complete||!img.naturalWidth||opacity<=0)return;
+ c.globalAlpha=clamp(opacity);
+ for(let y=0;y<260;y+=2){
+  const f=clamp((244-y)/210),ch=Math.exp(-Math.pow((y-133)/34,2));
+  const sx=1+breath*ch*.032;
+  const dy=y-breath*2.4*f+crouch*17*f-lift;
+  c.drawImage(img,0,y,240,2,120-120*sx+lean*f*10,dy,240*sx,2.4);
+ }
+ c.globalAlpha=1;
+}
+function tears(c,t,b,lean){
+ function pt(x,y){
+  const f=clamp((244-y)/210),ch=Math.exp(-Math.pow((y-133)/34,2));
+  return [x+(x-120)*b*ch*.032+lean*f*10,y-b*2.4*f];
+ }
+ for(let side=0;side<2;side++){
+  const x=side?136:109,y=side?144:140,d=side?1:-1;
+  c.beginPath();c.moveTo(...pt(x,y));
+  c.bezierCurveTo(...pt(x+d*2,y+5),...pt(x+d*3,y+10),...pt(x+d*2,y+15));
+  c.lineCap="round";c.lineWidth=2.1;c.strokeStyle="rgba(74,167,207,.78)";c.stroke();
+  c.lineWidth=.85;c.strokeStyle="rgba(208,246,255,.92)";c.stroke();
+  for(let i=0;i<2;i++){
+   const phase=(t*.85+side*.37+i*.5)%1;
+   const [dx,dy]=pt(x+d*(2+phase*2),y+13+phase*23);
+   c.save();c.globalAlpha=Math.min(1,(1-phase)*5)*.82;
+   c.beginPath();c.moveTo(dx,dy-2.5);
+   c.bezierCurveTo(dx-2.5,dy,dx-2.5,dy+3,dx,dy+3);
+   c.bezierCurveTo(dx+2.5,dy+3,dx+2.5,dy,dx,dy-2.5);
+   c.fillStyle="#5bbbe2";c.fill();
+   c.beginPath();c.arc(dx-.5,dy+.5,.6,0,Math.PI*2);c.fillStyle="#dcf9ff";c.fill();c.restore();
+  }
+ }
+}
+function wave(c,img,t,b){
+ if(!img.complete||!img.naturalWidth)return;
+ const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+ const angle=Math.sin(t*2*Math.PI/1.25)*.36;
+ function point(x,y){
+  const w=smooth((99-x)/15)*smooth((132-y)/18)*smooth((91-x+Math.min(18,Math.max(0,y-105))*.35)/8);
+  const a=angle*w,dx=x-86,dy=y-113,f=clamp((244-y)/210);
+  return [86+dx*Math.cos(a)-dy*Math.sin(a),113+dx*Math.sin(a)+dy*Math.cos(a)-b*1.5*f];
+ }
+ function triangle(src,dst){
+  const [p,q,r]=src,[u,v,w]=dst;
+  const det=(q[0]-p[0])*(r[1]-p[1])-(r[0]-p[0])*(q[1]-p[1]);
+  const a=((v[0]-u[0])*(r[1]-p[1])-(w[0]-u[0])*(q[1]-p[1]))/det;
+  const d=((w[1]-u[1])*(q[0]-p[0])-(v[1]-u[1])*(r[0]-p[0]))/det;
+  const b1=((v[1]-u[1])*(r[1]-p[1])-(w[1]-u[1])*(q[1]-p[1]))/det;
+  const c1=((w[0]-u[0])*(q[0]-p[0])-(v[0]-u[0])*(r[0]-p[0]))/det;
+  c.save();c.beginPath();c.moveTo(...u);c.lineTo(...v);c.lineTo(...w);c.closePath();c.clip();
+  c.transform(a,b1,c1,d,u[0]-a*p[0]-c1*p[1],u[1]-b1*p[0]-d*p[1]);c.drawImage(img,0,0);c.restore();
+ }
+ for(let y=0;y<260;y+=10)for(let x=0;x<240;x+=10){
+  const p=[x,y],q=[x+10,y],r=[x+10,y+10],s=[x,y+10];
+  const P=point(...p),Q=point(...q),R=point(...r),S=point(...s);
+  triangle([p,q,r],[P,Q,R]);triangle([p,r,s],[P,R,S]);
+ }
+}
+function make(mood){
+ const section=document.createElement("section");
+ section.innerHTML="<h2>"+mood+"</h2><canvas width='240' height='260'></canvas><button>Replay</button>";
+ document.body.append(section);
+ const c=section.querySelector("canvas").getContext("2d");
+ let start=performance.now();
+ section.querySelector("button").onclick=()=>start=performance.now();
+ function tick(now){
+  let t=(now-start)/1000, b=Math.sin(t*Math.PI*2/3.2);
+  c.clearRect(0,0,240,260);
+  if(mood==="Idle")draw(c,images[0],b);
+  if(mood==="Waving")wave(c,images[4],t,b);
+  if(mood==="Winning"){
+   t=Math.min(t,2.15);
+   let q=t<.95?t:t<1.9?t-.95:.95;
+   let a=clamp((q-.22)/.52),j=4*a*(1-a);
+   let cr=q<.22?Math.sin(Math.PI*q/.22):q>.74?Math.sin(Math.PI*(q-.74)/.21):0;
+   let ab=Math.min(smooth(a/.16),smooth((1-a)/.16)),r=smooth(t/.16);
+   draw(c,images[0],b,cr,0,0,1-r);
+   draw(c,images[1],b*.4,cr,0,j*24,r*(1-ab));
+   draw(c,images[2],0,0,0,j*24,ab);
+  }
+  if(mood==="Losing"){
+   const lean=.35+b*.08;
+   draw(c,images[3],b*.65,0,lean);
+   tears(c,t,b*.65,lean);
+  }
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+addEventListener("DOMContentLoaded",()=>["Idle","Winning","Losing","Waving"].forEach(make));
+</script>

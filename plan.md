@@ -147,13 +147,10 @@ Use the existing environment IDs in the agreed game design to select artwork and
 4. Apply the selected environment's background image or illustration to the game screen. Keep card faces, controls, and status text readable over it.
 5. Give each map item card a background matching its environment color and imagery. Preserve clear locked, available, and completed indicators.
 6. Check image scaling, contrast, accessibility labels, and layouts across screen sizes for all themes.
-7. Fix remaining release blockers and confirm Firestore rules match the schema.
-8. Verify debug and release builds, app label/icon, and Firebase configuration.
-9. Run the acceptance checklist below on the final candidate and record limitations.
-10. Document Firebase Console setup, schema, and build steps.
-11. Produce a shareable APK or handoff build if Android signing is available.
+7. Fix remaining app issues and verify debug builds, app label/icon, and Firebase configuration.
+8. Run the MVP acceptance checklist below and record limitations. Reserve final candidate verification for the last day.
 
-**Done when:** acceptance checks are complete, setup/build notes are usable by another person, and a release candidate is available (or the signing requirement is clearly recorded).
+**Done when:** MVP theme and usability checks are complete and remaining limitations are recorded.
 
 ### Additional Day 7 learning task — Shared list padding
 
@@ -226,3 +223,13 @@ The current anonymous identity is associated with the app installation. Cross-de
 - [ ] The custom app icon displays correctly on the launcher.
 
 Asset-dependent tasks remain pending until the supplied images, transition examples and audio decisions are available.
+
+## Day 9 — Final verification and handoff
+
+1. Resolve remaining release blockers and confirm Firebase configuration and schema match the app.
+2. Run the final acceptance checklist, including Day 8 features, and record limitations.
+3. Verify debug and release builds, app label/icon, and Firebase configuration.
+4. Document Firebase Console setup, schema, and build steps so another person can reproduce the setup and build.
+5. Produce a shareable signed APK if Android signing is available. Otherwise, record the signing requirement and provide the available handoff build.
+
+**Done when:** final acceptance results and setup/build instructions are recorded, the release build is verified, and the signed APK is available or the signing blocker is documented.

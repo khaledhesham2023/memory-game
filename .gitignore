@@ -14,3 +14,11 @@
 .cxx
 local.properties
 google-services.json
+
+# Local build caches and downloaded tools
+/.gradle-user-home/
+/.gradle/
+/.kotlin/
+/.rive-tools/
+/.rive-pose-check/
+**/build/

@@ -1,5 +1,7 @@
 package com.khaledamin.memorygame.core.navigation
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,10 +29,13 @@ import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapScreen
 import com.khaledamin.memorygame.presentation.levels.LevelMapUiState
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
+import com.khaledamin.memorygame.presentation.menu.HomeScreen
 import com.khaledamin.memorygame.presentation.result.ResultSaveState
 import com.khaledamin.memorygame.presentation.result.ResultsScreen
 import com.khaledamin.memorygame.presentation.result.ResultsViewModel
+import com.khaledamin.memorygame.presentation.splash.SplashScreen
 import com.khaledamin.memorygame.utils.enums.AppRoutes
+import kotlinx.coroutines.flow.first
 
 @Composable
 fun AppNavigation(
@@ -42,8 +47,46 @@ fun AppNavigation(
     val uiState = levelViewModel.uiState.collectAsStateWithLifecycle()
     NavHost(
         navController = navController,
-        startDestination = AppRoutes.MAP
+        startDestination = AppRoutes.SPLASH
     ) {
+        composable(route = AppRoutes.SPLASH) {
+            val progress = remember { Animatable(0f) }
+
+            SplashScreen(
+                progress = progress.value
+            )
+
+            LaunchedEffect(Unit) {
+                progress.animateTo(
+                    targetValue = 0.9f,
+                    animationSpec = tween(durationMillis = 3000)
+                )
+
+                levelViewModel.uiState.first { state ->
+                    state !is LevelMapUiState.Loading
+                }
+                progress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = 250)
+                )
+
+                navController.navigate(AppRoutes.HOME) {
+                    popUpTo(AppRoutes.SPLASH) {
+                        inclusive = true
+                    }
+                }
+            }
+        }
+        composable(route = AppRoutes.HOME){
+            HomeScreen(
+                musicEnabled = true,
+                onMusicToggle = {},
+                onStart = {
+                    navController.navigate(AppRoutes.MAP)
+                },
+                onLeaderboard = {}
+            )
+        }
         composable(route = AppRoutes.MAP) {
             when (val state = uiState.value) {
                 is LevelMapUiState.Loading -> {
@@ -106,8 +149,10 @@ fun AppNavigation(
         ) { backStackEntry ->
             val levelId = backStackEntry.arguments?.getString("levelId").orEmpty()
             val gameState = gameViewModel.gameRound.collectAsStateWithLifecycle()
+            val remainingSeconds by gameViewModel.remainingSeconds.collectAsStateWithLifecycle()
             val level =
                 (uiState.value as? LevelMapUiState.Content)?.levels?.find { it.id == levelId }
+            val isTimeOut by gameViewModel.isTimedOut.collectAsStateWithLifecycle()
             LaunchedEffect(gameState.value?.isComplete) {
                 val round = gameState.value ?: return@LaunchedEffect
 
@@ -121,7 +166,12 @@ fun AppNavigation(
                 environmentId = level?.environmentId.orEmpty(),
                 round = gameState.value,
                 onCardTap = gameViewModel::onCardTap,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                remainingSeconds = remainingSeconds,
+                isTimedOut = isTimeOut,
+                onRetry = {
+                    level?.let { gameViewModel.startRound(it) }
+                }
             )
 
         }
