@@ -3,7 +3,6 @@ package com.khaledamin.memorygame.presentation.character
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Paint
-import android.graphics.RectF
 import android.graphics.Path
 import android.graphics.Color
 import androidx.compose.foundation.Canvas
@@ -73,14 +72,15 @@ private class SpriteMesh {
 fun CharacterAnimation(mood: CharacterMood, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val sprites = remember(context) {
-        intArrayOf(R.drawable.cat_idle, R.drawable.cat_win,
-            R.drawable.cat_jump, R.drawable.cat_lose, R.drawable.cat_wave_body, R.drawable.cat_wave_paw).map {
+        intArrayOf(R.drawable.turtle_idle, R.drawable.turtle_win,
+            R.drawable.turtle_jump, R.drawable.turtle_lose, R.drawable.turtle_wave).map {
             BitmapFactory.decodeResource(context.resources, it, BitmapFactory.Options().apply {
                 inScaled = false
             })
         }
     }
     val mesh = remember { SpriteMesh() }
+    val waveMesh = remember { WaveMesh() }
     var elapsed by remember(mood) { mutableFloatStateOf(0f) }
     LaunchedEffect(mood) {
         val start = withFrameNanos { it }
@@ -102,7 +102,7 @@ fun CharacterAnimation(mood: CharacterMood, modifier: Modifier = Modifier) {
         val breath = sin(elapsed * (2f * PI.toFloat() / 3.2f))
         when (mood) {
             CharacterMood.Idle -> mesh.draw(canvas, sprites[0], breath)
-            CharacterMood.Waving -> drawWave(canvas, sprites[4], sprites[5], elapsed, breath)
+            CharacterMood.Waving -> waveMesh.draw(canvas, sprites[4], elapsed)
             CharacterMood.Winning -> {
                 // Two ballistic jumps, with a crouch and a soft landing each time.
                 val t = elapsed
@@ -153,8 +153,8 @@ private fun drawTears(canvas: android.graphics.Canvas, time: Float, breath: Floa
         path.cubicTo(a.first, a.second, b.first, b.second, c.first, c.second)
     }
     for (side in 0..1) {
-        val x = if (side == 0) 80f else 107f
-        val y = if (side == 0) 132f else 132f
+        val x = if (side == 0) 125f else 160f
+        val y = 137f
         val direction = if (side == 0) -1f else 1f
         val stream = Path()
         move(stream, x, y)
@@ -190,19 +190,31 @@ private fun drawTears(canvas: android.graphics.Canvas, time: Float, breath: Floa
 }
 
 
-// Rotate only the separated paw around its wrist. The face and torso remain intact.
-private fun drawWave(
-    canvas: android.graphics.Canvas, body: Bitmap, paw: Bitmap, time: Float, breath: Float
-) {
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    val bounds = RectF(0f, 0f, Width, Height)
-    val saved = canvas.save()
-    canvas.scale(1f, 1f + breath * 0.006f, Width / 2f, Ground)
-    canvas.drawBitmap(body, null, bounds, paint)
-    val wrist = canvas.save()
-    val angle = sin(time * 2f * PI.toFloat() / 1.25f) * 14f
-    canvas.rotate(angle, 74f, 146f)
-    canvas.drawBitmap(paw, null, bounds, paint)
-    canvas.restoreToCount(wrist)
-    canvas.restoreToCount(saved)
+// Move the raised hand smoothly, keeping the arm attached to the body.
+private class WaveMesh {
+    private val columns = 60
+    private val rows = 65
+    private val vertices = FloatArray((columns + 1) * (rows + 1) * 2)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+    fun draw(canvas: android.graphics.Canvas, sprite: Bitmap, time: Float) {
+        val active = (time % 2.4f).coerceAtMost(1.8f)
+        val amplitude = -9f * (1f - kotlin.math.cos(active * 2f * PI.toFloat() / 0.9f)) *
+            smooth(active / 0.2f) * smooth((1.8f - active) / 0.25f)
+        var index = 0
+        for (row in 0..rows) {
+            val y = Height * row / rows
+            val lower = ((y - 132f) / 25f).coerceIn(0f, 1f)
+            val left = 76f + 8f * lower
+            val right = 84f + 20f * lower
+            val vertical = 1f - smooth((y - 148f) / 35f)
+            for (column in 0..columns) {
+                val x = Width * column / columns
+                val weight = vertical * (1f - smooth((x - left) / (right - left)))
+                vertices[index++] = x
+                vertices[index++] = y + amplitude * weight
+            }
+        }
+        canvas.drawBitmapMesh(sprite, columns, rows, vertices, 0, null, 0, paint)
+    }
 }
