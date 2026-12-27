@@ -23,7 +23,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.khaledamin.memorygame.R
 import com.khaledamin.memorygame.domain.usecase.CalculateStarsUseCase
+import com.khaledamin.memorygame.presentation.audio.GameAudio
 import com.khaledamin.memorygame.presentation.game.GameScreen
 import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapScreen
@@ -41,7 +43,8 @@ import kotlinx.coroutines.flow.first
 fun AppNavigation(
     levelViewModel: LevelMapViewModel,
     gameViewModel: GameViewModel,
-    resultsViewModel: ResultsViewModel
+    resultsViewModel: ResultsViewModel,
+    gameAudio: GameAudio
 ) {
     val navController = rememberNavController()
     val uiState = levelViewModel.uiState.collectAsStateWithLifecycle()
@@ -78,9 +81,12 @@ fun AppNavigation(
             }
         }
         composable(route = AppRoutes.HOME){
+            LaunchedEffect(Unit) {
+                gameAudio.selectTrack(R.raw.music_menu)
+            }
             HomeScreen(
-                musicEnabled = true,
-                onMusicToggle = {},
+                musicEnabled = gameAudio.musicEnabled,
+                onMusicToggle = gameAudio::toggleMusic,
                 onStart = {
                     navController.navigate(AppRoutes.MAP)
                 },
@@ -88,6 +94,9 @@ fun AppNavigation(
             )
         }
         composable(route = AppRoutes.MAP) {
+            LaunchedEffect(Unit) {
+                gameAudio.selectTrack(R.raw.music_map)
+            }
             when (val state = uiState.value) {
                 is LevelMapUiState.Loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

@@ -10,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.lifecycleScope
 import com.khaledamin.memorygame.core.navigation.AppNavigation
 import com.khaledamin.memorygame.domain.usecase.RetryPendingResultsUseCase
+import com.khaledamin.memorygame.presentation.audio.GameAudio
 import com.khaledamin.memorygame.presentation.composition.localScaffoldPadding
 import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
@@ -25,12 +26,14 @@ class MainActivity : ComponentActivity() {
     private val levelViewModel: LevelMapViewModel by viewModels()
     private val gameViewModel: GameViewModel by viewModels()
     private val resultsViewModel: ResultsViewModel by viewModels()
+    private lateinit var gameAudio: GameAudio
 
     @Inject
     lateinit var retryPendingResults: RetryPendingResultsUseCase
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        gameAudio = GameAudio(this)
         enableEdgeToEdge()
         lifecycleScope.launch {
             retryPendingResults()
@@ -44,11 +47,27 @@ class MainActivity : ComponentActivity() {
                         AppNavigation(
                             levelViewModel = levelViewModel,
                             gameViewModel = gameViewModel,
-                            resultsViewModel = resultsViewModel
+                            resultsViewModel = resultsViewModel,
+                            gameAudio = gameAudio
                         )
                     }
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        gameAudio.setActive(true)
+    }
+
+    override fun onStop() {
+        gameAudio.setActive(false)
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        gameAudio.release()
+        super.onDestroy()
     }
 }
