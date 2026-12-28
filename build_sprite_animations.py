@@ -35,6 +35,14 @@ for mood, rects in boxes.items():
         if mood == "win" and i == 3:
             y -= 10
         canvas.alpha_composite(cut, (x,y))
+        if mood == "win" and i == 0:
+            # The raised arm encloses a patch of the sheet background.
+            # Remove it without touching the face or the shirt.
+            for py in range(90, 116):
+                for px in range(82, 101):
+                    r, g, b, a = canvas.getpixel((px, py))
+                    if min(r, g, b) > 225 and max(r, g, b) - min(r, g, b) < 25:
+                        canvas.putpixel((px, py), (0, 0, 0, 0))
         canvas.save(android / f"sprite_{mood}_{i}.png", optimize=True)
         if mood == "win" and i == 4:
             subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",

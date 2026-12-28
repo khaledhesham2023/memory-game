@@ -7,6 +7,7 @@ section{background:white;border-radius:16px;padding:16px;text-align:center}
 canvas{display:block;background:#f5f7fa;border-radius:12px}
 button{margin-top:10px;padding:8px 16px;cursor:pointer}
 </style>
+<script src="../wave-layers.js?v=3"></script>
 <script>
 const images = ["idle","win","jump","lose","wave"].map(n=>{
  const i=new Image();i.src="../app/src/main/res/drawable-nodpi/blue_"+n+".png";return i;
@@ -47,31 +48,7 @@ function tears(c,t,b,lean){
   }
  }
 }
-function wave(c,img,t,b){
- if(!img.complete||!img.naturalWidth)return;
- const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
- const angle=Math.sin(t*2*Math.PI/1.25)*.36;
- function point(x,y){
-  const mx=240-x,w=smooth((99-mx)/15)*smooth((132-y)/18)*smooth((91-mx+Math.min(18,Math.max(0,y-105))*.35)/8);
-  const a=-angle*w,dx=x-154,dy=y-113,f=clamp((244-y)/210);
-  return [154+dx*Math.cos(a)-dy*Math.sin(a),113+dx*Math.sin(a)+dy*Math.cos(a)-b*1.5*f];
- }
- function triangle(src,dst){
-  const [p,q,r]=src,[u,v,w]=dst;
-  const det=(q[0]-p[0])*(r[1]-p[1])-(r[0]-p[0])*(q[1]-p[1]);
-  const a=((v[0]-u[0])*(r[1]-p[1])-(w[0]-u[0])*(q[1]-p[1]))/det;
-  const d=((w[1]-u[1])*(q[0]-p[0])-(v[1]-u[1])*(r[0]-p[0]))/det;
-  const b1=((v[1]-u[1])*(r[1]-p[1])-(w[1]-u[1])*(q[1]-p[1]))/det;
-  const c1=((w[0]-u[0])*(q[0]-p[0])-(v[0]-u[0])*(r[0]-p[0]))/det;
-  c.save();c.beginPath();c.moveTo(...u);c.lineTo(...v);c.lineTo(...w);c.closePath();c.clip();
-  c.transform(a,b1,c1,d,u[0]-a*p[0]-c1*p[1],u[1]-b1*p[0]-d*p[1]);c.drawImage(img,0,0);c.restore();
- }
- for(let y=0;y<260;y+=10)for(let x=0;x<240;x+=10){
-  const p=[x,y],q=[x+10,y],r=[x+10,y+10],s=[x,y+10];
-  const P=point(...p),Q=point(...q),R=point(...r),S=point(...s);
-  triangle([p,q,r],[P,Q,R]);triangle([p,r,s],[P,R,S]);
- }
-}
+function wave(c,img,t,b){CharacterWave.draw(c,img,'blue',t,b)}
 function make(mood){
  const section=document.createElement("section");
  section.innerHTML="<h2>"+mood+"</h2><canvas width='240' height='260'></canvas><button>Replay</button>";

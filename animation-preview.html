@@ -2,46 +2,107 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MemoryGame animation previews</title>
+<title>MemoryGame character animations</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eaf0f5;color:#203448;font:16px system-ui,sans-serif}
-main{max-width:1200px;margin:auto;padding:24px}h1{margin:0 0 6px}p{margin:0 0 20px;color:#456075}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px}
-button{font:inherit;color:inherit;cursor:pointer}.card{background:white;border:2px solid transparent;border-radius:16px;padding:10px;display:grid;justify-items:center;gap:6px}
-.card[aria-pressed=true]{border-color:#2675ad;background:#f4fbff}.card img{width:112px;height:112px;object-fit:contain;background:#d8eaf4;border-radius:12px}
-.detail{margin-top:24px;background:white;border-radius:18px;padding:16px}h2{margin:0 0 8px}iframe{width:100%;height:500px;border:0;border-radius:12px;background:#e8edf4}
+*{box-sizing:border-box}
+body{margin:0;background:#eaf0f5;color:#203448;font:16px system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:24px}
+h1,h2,p{margin:0 0 10px}
+p{color:#456075}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin-top:18px}
+button,a{font:inherit}
+button{cursor:pointer;color:inherit}
+.card{background:white;border:2px solid transparent;border-radius:16px;padding:10px;display:grid;justify-items:center;gap:6px}
+.card[aria-pressed=true]{border-color:#2675ad;background:#f4fbff}
+.thumb{width:100%;height:112px;display:grid;place-items:center;background:#d8eaf4;border-radius:12px;overflow:hidden}
+.thumb img,.thumb canvas{width:100%;height:100%;object-fit:contain}
+.detail{margin-top:24px;background:white;border-radius:18px;padding:16px}
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.heading a{color:#246590}
+iframe{display:block;width:100%;height:740px;border:0;border-radius:12px;background:#e8edf4}
+@media(max-width:760px){main{padding:12px}.grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}iframe{height:1250px}}
+@media(prefers-reduced-motion:reduce){.card{scroll-behavior:auto}}
 </style>
 <main>
-<h1>Character animations</h1>
-<p>Select a character to view its existing motion preview. Wave thumbnails animate where a rendered wave is available.</p>
-<div class="grid" id="grid"></div>
-<div class="detail"><h2 id="name">Protagonist</h2><iframe id="preview" title="Selected character motion preview"></iframe></div>
+ <h1>Character animations</h1>
+ <p>Select a character to preview idle, winning, losing and waving.</p>
+ <div class="grid" id="grid"></div>
+ <section class="detail">
+  <div class="heading"><h2 id="name">Protagonist</h2><a id="open" target="_blank" rel="noopener">Open full preview</a></div>
+  <iframe id="preview" title="Selected character motion preview"></iframe>
+ </section>
 </main>
+<script src="wave-layers.js?v=3"></script>
 <script>
 const characters=[
- ['Protagonist','sprite','character-sprites'],
- ['Duck','duck','duck-character'],['Blue bow','blue','blue-character'],['Cat','cat','cat-character'],
+ ['Protagonist','sprite','character-sprites'],['Duck','duck','duck-character'],
+ ['Blue bow','blue','blue-character'],['Cat','cat','cat-character'],
  ['Goldfish','goldfish','goldfish-character'],['Hamster','hamster','hamster-character'],
- ['Husky','husky','husky-character'],['Owl','owl','owl-character'],['Parrot','parrot','parrot-character'],
- ['Rabbit','rabbit','rabbit-character'],['Robot','robot','robot-character'],['Rooster','rooster','rooster-character'],
- ['Tabby','tabby','tabby-character'],['Turtle','turtle','turtle-character'],['White cat','whitecat','white-cat-character']
+ ['Husky','husky','husky-character'],['Owl','owl','owl-character'],
+ ['Parrot','parrot','parrot-character'],['Rabbit','rabbit','rabbit-character'],
+ ['Robot','robot','robot-character'],['Rooster','rooster','rooster-character'],
+ ['Tabby','tabby','tabby-character'],['Turtle','turtle','turtle-character'],
+ ['White cat','whitecat','white-cat-character']
 ];
+const webp=new Set(['duck','goldfish','hamster','husky','owl','parrot','rabbit','robot','rooster','turtle']);
+const parts={cat:[74,146],tabby:[148,153],whitecat:[84,176]};
+const root='app/src/main/res/drawable-nodpi/';
 const grid=document.querySelector('#grid'),frame=document.querySelector('#preview');
+const painters=[];
+function load(name){const img=new Image();img.src=root+name+'.png';return img}
+function ready(img){return img.complete&&img.naturalWidth>0}
 function select(entry,button){
  document.querySelectorAll('.card').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
- document.querySelector('#name').textContent=entry[0];frame.src=entry[2]+'/motion-preview.html';
+ document.querySelector('#name').textContent=entry[0];
+ const url=entry[2]+'/motion-preview.html?v=3';
+ frame.src=url;document.querySelector('#open').href=url;
 }
-characters.forEach(entry=>{
- const button=document.createElement('button');button.className='card';button.setAttribute('aria-pressed','false');
- const img=new Image();img.alt='';img.src='app/src/main/res/drawable-nodpi/'+entry[1]+(entry[1]==='sprite'?'_idle_0.png':'_idle.png');
- img.onerror=()=>{img.onerror=null};
- const label=document.createElement('span');label.textContent=entry[0];button.append(img,label);
- button.onclick=()=>select(entry,button);grid.append(button);
- if(['duck','goldfish','hamster','husky','owl','parrot','rabbit','robot','rooster','turtle'].includes(entry[1])){
-  img.onerror=()=>{img.onerror=null;img.src='app/src/main/res/drawable-nodpi/'+entry[1]+'_idle.png'};
-  img.src=entry[2]+'/waving.webp';
+function canvasThumb(id,holder){
+ const canvas=document.createElement('canvas');canvas.width=320;canvas.height=292;
+ holder.append(canvas);
+ const ctx=canvas.getContext('2d');
+ if(id==='sprite'||id==='blue'){
+  const img=load(id==='sprite'?'sprite_win_0':'blue_wave');
+  return t=>{
+   ctx.clearRect(0,0,320,292);ctx.save();ctx.translate(40,16);
+   CharacterWave.draw(ctx,img,id,t,Math.sin(t*2*Math.PI/3.2));ctx.restore();
+  };
  }
- if(entry[1]==='sprite')select(entry,button);
+ const body=load(id+'_wave_body'),paw=load(id+'_wave_paw');
+ return t=>{
+  ctx.clearRect(0,0,320,292);if(!ready(body)||!ready(paw))return;
+  const [x,y]=parts[id];
+  ctx.save();ctx.translate(40,16);ctx.drawImage(body,0,0);
+  ctx.translate(x,y);ctx.rotate(Math.sin(t*2*Math.PI/1.25)*14*Math.PI/180);
+  ctx.drawImage(paw,-x,-y);ctx.restore();
+ };
+}
+const visible=new Set();
+const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+ entries.forEach(e=>e.isIntersecting?visible.add(e.target):visible.delete(e.target));
 });
+characters.forEach(entry=>{
+ const [name,id,folder]=entry;
+ const button=document.createElement('button');button.className='card';button.setAttribute('aria-pressed','false');
+ const holder=document.createElement('div');holder.className='thumb';
+ if(id==='blue'){
+  const img=new Image();img.alt='';img.src=folder+'/waving.gif?v=3';holder.append(img);
+ }else if(webp.has(id)){
+  const img=new Image();img.alt='';img.src=folder+'/waving.webp';holder.append(img);
+ }else{
+  const paint=canvasThumb(id,holder);painters.push({button,paint});
+  if(observer)observer.observe(button);else visible.add(button);
+ }
+ const label=document.createElement('span');label.textContent=name;
+ button.append(holder,label);button.onclick=()=>select(entry,button);grid.append(button);
+ if(id==='sprite')select(entry,button);
+});
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+function animate(now){
+ const t=reduced.matches?0:now/1000;
+ painters.forEach(({button,paint})=>{if(visible.has(button))paint(t)});
+ requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
 </script>
 </html>
