@@ -47,8 +47,8 @@ fun GameScreen(
             title = { Text("Time is up!")},
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CharacterAnimation(CharacterMood.Losing, Modifier.height(140.dp))
-                    Text("Try again")
+                    CharacterAnimation(CharacterMood.Losing, Modifier.height(200.dp))
+                    Text("Try harder next time")
                 }
             },
             confirmButton = {
@@ -79,7 +79,7 @@ fun GameScreen(
             val totalPairs = round.cards.size / 2
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CharacterAnimation(CharacterMood.Idle, Modifier.height(48.dp))
+                CharacterAnimation(CharacterMood.Idle, Modifier.height(80.dp))
                 Text(
                 text = "Time: $remainingSeconds · Turns: ${round.turns} · Pairs: $matchedPairs / $totalPairs",
                 color = Color.White,
