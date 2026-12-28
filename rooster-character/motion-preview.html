@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rooster motion preview</title>
+<style>
+body{font:16px system-ui;background:#e5eef4;color:#183447;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:28px}
+section{background:white;border-radius:16px;padding:16px;text-align:center}
+canvas,img{display:block;background:#d8eaf4;border-radius:12px}
+button{margin-top:10px;padding:8px 16px;cursor:pointer}
+</style>
+<script>
+const images=["idle","win","jump","lose"].map(n=>{
+ const i=new Image();i.src="../app/src/main/res/drawable-nodpi/rooster_"+n+".png";return i;
+});
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+function make(mood){
+ const section=document.createElement("section");
+ section.innerHTML="<h2>"+mood+"</h2>";document.body.append(section);
+ if(mood==="Waving"){
+  const img=new Image();img.src="waving.webp";img.alt="Rooster waving its hand";section.append(img);return;
+ }
+ const canvas=document.createElement("canvas");canvas.width=320;canvas.height=300;section.append(canvas);
+ const button=document.createElement("button");button.textContent="Replay";section.append(button);
+ const c=canvas.getContext("2d");let start=performance.now();button.onclick=()=>start=performance.now();
+ function draw(img,x=0,y=0,angle=0,sx=1,alpha=1){
+  if(!img.complete||!img.naturalWidth||alpha<=0)return;
+  c.save();c.globalAlpha=alpha;c.translate(40+x,20+y);
+  c.translate(120,130);c.rotate(angle*Math.PI/180);c.scale(sx,1);c.translate(-120,-130);
+  c.drawImage(img,0,0);c.restore();
+ }
+ function tick(now){
+  const t=(now-start)/1000,bob=Math.sin(t*2*Math.PI/3.2);
+  c.clearRect(0,0,320,300);
+  if(mood==="Idle" && images[0].complete && images[0].naturalWidth){
+   c.save();c.translate(40+120,20+244);c.scale(1+bob*.003,1+bob*.007);
+   c.drawImage(images[0],-120,-244);c.restore();
+  }
+  if(mood==="Losing"){
+   const d=Math.sin(t*2*Math.PI/3);draw(images[3],0,1+d*.6,d*.35,1+d*.004,1);
+  }
+  if(mood==="Winning"){
+   const u=Math.min(t,2.4),phase=u<1.1?u/1.1:u<2.2?(u-1.1)/1.1:1;
+   const leap=4*phase*(1-phase),blend=Math.min(smooth(phase/.18),smooth((1-phase)/.18));
+   draw(images[1],0,-leap*19,-leap*5,1,1-blend);
+   draw(images[2],0,-leap*19,-leap*5,1,blend);
+  }
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+addEventListener("DOMContentLoaded",()=>["Idle","Winning","Losing","Waving"].forEach(make));
+</script>
+
+

@@ -26,6 +26,7 @@ import androidx.navigation.navArgument
 import com.khaledamin.memorygame.R
 import com.khaledamin.memorygame.domain.usecase.CalculateStarsUseCase
 import com.khaledamin.memorygame.presentation.audio.GameAudio
+import com.khaledamin.memorygame.presentation.audio.musicForEnvironment
 import com.khaledamin.memorygame.presentation.game.GameScreen
 import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapScreen
@@ -161,6 +162,11 @@ fun AppNavigation(
             val remainingSeconds by gameViewModel.remainingSeconds.collectAsStateWithLifecycle()
             val level =
                 (uiState.value as? LevelMapUiState.Content)?.levels?.find { it.id == levelId }
+            LaunchedEffect(level?.environmentId) {
+                level?.let {
+                    gameAudio.selectTrack(musicForEnvironment(it.environmentId))
+                }
+            }
             val isTimeOut by gameViewModel.isTimedOut.collectAsStateWithLifecycle()
             LaunchedEffect(gameState.value?.isComplete) {
                 val round = gameState.value ?: return@LaunchedEffect
