@@ -1,7 +1,9 @@
 package com.khaledamin.memorygame
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -34,12 +36,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         gameAudio = GameAudio(this)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(
+                android.graphics.Color.TRANSPARENT
+            ),
+            navigationBarStyle = SystemBarStyle.dark(
+                android.graphics.Color.TRANSPARENT
+            )
+        )
         lifecycleScope.launch {
             retryPendingResults()
         }
         setContent {
-            MemoryGameTheme {
+            MemoryGameTheme(
+                dynamicColor = false
+            ) {
                 Scaffold { innerPadding ->
                     CompositionLocalProvider(
                         localScaffoldPadding provides innerPadding

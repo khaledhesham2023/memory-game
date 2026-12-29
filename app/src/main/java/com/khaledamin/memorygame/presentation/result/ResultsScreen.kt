@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.khaledamin.memorygame.presentation.character.CharacterAnimation
 import com.khaledamin.memorygame.presentation.character.CharacterMood
+import com.khaledamin.memorygame.utils.enums.GameCharacter
 
 @Composable
 fun ResultsScreen(
@@ -28,6 +29,7 @@ fun ResultsScreen(
     onReplay: () -> Unit,
     onBackToTop: () -> Unit,
     saveState: ResultSaveState,
+    character: GameCharacter,
     onRetrySave: () -> Unit
 ) {
     Column(
@@ -39,7 +41,11 @@ fun ResultsScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
     ) {
-        CharacterAnimation(mood = CharacterMood.Winning, modifier = Modifier.height(200.dp))
+        CharacterAnimation(
+            mood = CharacterMood.Winning,
+            modifier = Modifier.height(200.dp),
+            character = character
+        )
         Text(text = "Level Completed", style = MaterialTheme.typography.headlineMedium)
         Text(
             text = "★".repeat(stars) + "☆".repeat(3 - stars),
@@ -92,6 +98,7 @@ private fun PreviewResultsLandscape() {
         onReplay = {},
         onBackToTop = {},
         saveState = ResultSaveState.Error("Cloud sync failed. Please try again later."),
+        character = GameCharacter.TOOTY,
         onRetrySave = {}
     )
 }

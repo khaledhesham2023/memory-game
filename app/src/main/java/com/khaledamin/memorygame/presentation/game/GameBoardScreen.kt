@@ -3,6 +3,7 @@ package com.khaledamin.memorygame.presentation.game
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -94,29 +95,36 @@ fun GameBoardScreen(
                     card.isFaceUp -> "Card $position, ${face.label}"
                     else -> "Card $position, hidden"
                 }
-
-                Card(
-                    onClick = { onCardTap(card.id) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(cardSize)
-                        .semantics { contentDescription = description },
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isRevealed) Color.White else theme.primaryColor,
-                    )
-                ) {
-                    Box(
+                if (card.isMatched) {
+                    Spacer(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(cardSize),
-                        contentAlignment = Alignment.Center,
-                        content = {
-                            Text(
-                                text = if (isRevealed) face.symbol else cardBack,
-                                fontSize = emojiSize,
-                                lineHeight = emojiSize * 1.2
-                            )
-                        })
+                            .height(cardSize)
+                    )
+                } else {
+                    Card(
+                        onClick = { onCardTap(card.id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(cardSize)
+                            .semantics { contentDescription = description },
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isRevealed) Color.White else theme.primaryColor,
+                        )
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(cardSize),
+                            contentAlignment = Alignment.Center,
+                            content = {
+                                Text(
+                                    text = if (isRevealed) face.symbol else cardBack,
+                                    fontSize = emojiSize,
+                                    lineHeight = emojiSize * 1.2
+                                )
+                            })
+                    }
                 }
             }
         }

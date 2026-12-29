@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import com.khaledamin.memorygame.R
+import com.khaledamin.memorygame.utils.enums.GameCharacter
 import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
@@ -63,12 +64,28 @@ private class RoosterRenderer {
 }
 
 @Composable
-fun CharacterAnimation(mood: CharacterMood, modifier: Modifier = Modifier) {
+fun CharacterAnimation(
+    mood: CharacterMood,
+    modifier: Modifier = Modifier,
+    character: GameCharacter = GameCharacter.TOOTY
+) {
     val context = LocalContext.current
-    val sprites = remember(context) {
-        intArrayOf(R.drawable.rooster_idle, R.drawable.rooster_win, R.drawable.rooster_jump,
-            R.drawable.rooster_lose, R.drawable.rooster_wave_body, R.drawable.rooster_wave_wing).map {
-            BitmapFactory.decodeResource(context.resources, it, BitmapFactory.Options().apply { inScaled = false })
+    val sprites = remember(context, character) {
+        val resources = intArrayOf(
+            character.idle,
+            character.win,
+            character.jump,
+            character.lose,
+            if (character == GameCharacter.BOKSHA)
+                R.drawable.rooster_wave_body else character.wave,
+            R.drawable.rooster_wave_wing,
+            R.drawable.sprite_win_2
+        )
+        resources.map {
+            BitmapFactory.decodeResource(
+                context.resources,
+                it,
+                BitmapFactory.Options().apply { inScaled = false })
         }
     }
     val renderer = remember { RoosterRenderer() }
@@ -93,7 +110,23 @@ fun CharacterAnimation(mood: CharacterMood, modifier: Modifier = Modifier) {
         val bob = sin(t * 2f * PI.toFloat() / 3.2f)
         when (mood) {
             CharacterMood.Idle -> renderer.breathe(canvas, sprites[0], bob)
-            CharacterMood.Waving -> renderer.wave(canvas, sprites[4], sprites[5], t)
+            CharacterMood.Waving -> {
+                when (character) {
+                    GameCharacter.BOKSHA -> {
+                        renderer.wave(canvas, sprites[4], sprites[5], t)
+                    }
+
+                    GameCharacter.TOOTY -> {
+                        val wave = sin(t * 2f * PI.toFloat() / 0.9f)
+                        val frame = if (wave >= 0f) sprites[4] else sprites[6]
+
+                        renderer.draw(canvas, frame)
+                    }
+
+                    else -> renderer.draw(canvas, sprites[4])
+                }
+
+            }
             CharacterMood.Losing -> {
                 val drift = sin(t * 2f * PI.toFloat() / 3f)
                 renderer.draw(canvas, sprites[3], y = 1f + drift * 0.6f,

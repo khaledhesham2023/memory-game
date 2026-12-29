@@ -98,8 +98,8 @@ enum class GameCharacter(
         idle = R.drawable.rooster_idle,
         win = R.drawable.rooster_win,
         lose = R.drawable.rooster_lose,
-        wave = R.drawable.rooster_wave,
-        jump = R.drawable.hamster_jump
+        wave = R.drawable.rooster_wave_body,
+        jump = R.drawable.rooster_jump
     ),
     KALAMALA(
         idle = R.drawable.rabbit_idle,

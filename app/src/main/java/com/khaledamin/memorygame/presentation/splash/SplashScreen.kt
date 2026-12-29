@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
@@ -29,11 +30,20 @@ fun SplashScreen(progress: Float = 0f){
             .background(Color(0xFF101827)),
         contentAlignment = Alignment.BottomCenter
     ){
-        Image(painter = painterResource(R.drawable.bg_splash),
+        Image(painter = painterResource(R.drawable.bg_start_now),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Fit
         )
+
+        Image(
+            painter = painterResource(R.drawable.app_title),
+            contentDescription = "Tooty and friends",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 64.dp)
+                .fillMaxWidth(0.75f))
 
         Box(
             modifier = Modifier

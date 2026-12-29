@@ -1,24 +1,43 @@
 package com.khaledamin.memorygame.presentation.menu
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
+import com.khaledamin.memorygame.R
+import com.khaledamin.memorygame.presentation.character.CharacterAnimation
+import com.khaledamin.memorygame.presentation.character.CharacterMood
+import com.khaledamin.memorygame.utils.enums.GameCharacter
 
 @Composable
 fun HomeScreen(
@@ -30,47 +49,90 @@ fun HomeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF172954))
-            .safeDrawingPadding(),
-        contentAlignment = Alignment.Center
     ) {
-        TextButton(
-            onClick = onMusicToggle,
+        Image(
+            painter = painterResource(R.drawable.bg_start_now_blurred),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(16.dp)
-        ) {
-            Text(
-                if (musicEnabled) "♫ Music On" else "♫ Music Off",
-                color = Color(0xFFFFC857)
-            )
-        }
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth(0.75f)
-        ) {
-            Text(
-                text = "Tooty and Friends",
-                color = Color(0xFFFFC857),
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Bold
+                .fillMaxSize()
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+        ){
+
+            val composition by rememberLottieComposition(
+                LottieCompositionSpec.RawRes(R.raw.tooty_wave)
             )
 
-            Button(
-                onClick = onStart,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Start Game")
-            }
+            val progress by animateLottieCompositionAsState(
+                composition = composition,
+                iterations = LottieConstants.IterateForever
+            )
 
-            OutlinedButton(
-                onClick = onLeaderboard,
-                modifier = Modifier.fillMaxWidth()
+            LottieAnimation(
+                composition = composition,
+                progress = { progress },
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .height(280.dp)
+                    .aspectRatio(250f / 430f)
+            )
+
+            Image(
+                painter = painterResource(R.drawable.app_title),
+                contentDescription = "Tooty and Friends",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 64.dp)
+                    .fillMaxWidth(0.75f)
+            )
+
+            TextButton(
+                onClick = onMusicToggle,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp)
             ) {
-                Text("Leaderboard")
+                Text(
+                    if (musicEnabled) "♫ Music On" else "♫ Music Off",
+                    color = Color(0xFFFFC857)
+                )
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .widthIn(max = 320.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 32.dp)
+                    .background(
+                        Color(0xFF172954),
+                        RoundedCornerShape(24.dp)
+                    )
+                    .padding(16.dp)
+            ) {
+
+                Button(
+                    onClick = onStart,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Start Game")
+                }
+
+                OutlinedButton(
+                    onClick = onLeaderboard,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Leaderboard")
+                }
             }
         }
-
     }
 }

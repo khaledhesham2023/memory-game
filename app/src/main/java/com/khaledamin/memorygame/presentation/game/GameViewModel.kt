@@ -11,6 +11,8 @@ import com.khaledamin.memorygame.domain.usecase.CreateGameRoundUseCase
 import com.khaledamin.memorygame.domain.usecase.MatchCardUseCase
 import com.khaledamin.memorygame.domain.usecase.ResolveMismatchUseCase
 import com.khaledamin.memorygame.domain.usecase.RevealCardUseCase
+import com.khaledamin.memorygame.utils.enums.Environments
+import com.khaledamin.memorygame.utils.enums.GameCharacter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -47,7 +49,18 @@ class GameViewModel @Inject constructor(
 
     private var currentLevel: Level? = null
 
+    private val _selectedCharacter = MutableStateFlow(GameCharacter.TOOTY)
+    val selectedCharacter = _selectedCharacter.asStateFlow()
+
     fun startRound(level: Level) {
+        val availableCharacters = GameCharacter.entries.filter { character ->
+            when(character){
+                GameCharacter.YUMYUM -> level.environmentId == Environments.OCEAN.id
+                GameCharacter.YUMYUM_ROBOT -> level.environmentId != Environments.OCEAN.id
+                else -> true
+            }
+        }
+        _selectedCharacter.value = availableCharacters.random()
         job?.cancel()
         _isTimedOut.value = false
         currentLevel = level

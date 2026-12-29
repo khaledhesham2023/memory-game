@@ -2,10 +2,10 @@ package com.khaledamin.memorygame.presentation.game
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,12 +24,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
-import com.khaledamin.memorygame.presentation.character.CharacterAnimation
-import com.khaledamin.memorygame.presentation.character.CharacterMood
 import com.khaledamin.memorygame.domain.model.GameCard
 import com.khaledamin.memorygame.domain.model.GameRound
+import com.khaledamin.memorygame.presentation.character.CharacterAnimation
+import com.khaledamin.memorygame.presentation.character.CharacterMood
 import com.khaledamin.memorygame.presentation.theme.getEnvironmentBackground
 import com.khaledamin.memorygame.utils.enums.Environments
+import com.khaledamin.memorygame.utils.enums.GameCharacter
 
 @Composable
 fun GameScreen(
@@ -39,6 +40,7 @@ fun GameScreen(
     onBack: () -> Unit,
     remainingSeconds: Int = 0,
     isTimedOut: Boolean = false,
+    character: GameCharacter = GameCharacter.TOOTY,
     onRetry: () -> Unit = {}
 ) {
     if (isTimedOut){
@@ -47,7 +49,11 @@ fun GameScreen(
             title = { Text("Time is up!")},
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CharacterAnimation(CharacterMood.Losing, Modifier.height(200.dp))
+                    CharacterAnimation(
+                        mood = CharacterMood.Losing,
+                        modifier = Modifier.height(200.dp),
+                        character = character
+                    )
                     Text("Try harder next time")
                 }
             },
@@ -79,7 +85,11 @@ fun GameScreen(
             val totalPairs = round.cards.size / 2
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CharacterAnimation(CharacterMood.Idle, Modifier.height(80.dp))
+                CharacterAnimation(
+                    mood = CharacterMood.Idle,
+                    modifier = Modifier.height(80.dp),
+                    character = character
+                )
                 Text(
                 text = "Time: $remainingSeconds · Turns: ${round.turns} · Pairs: $matchedPairs / $totalPairs",
                 color = Color.White,

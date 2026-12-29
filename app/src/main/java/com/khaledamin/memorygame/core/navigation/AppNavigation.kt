@@ -49,6 +49,7 @@ fun AppNavigation(
 ) {
     val navController = rememberNavController()
     val uiState = levelViewModel.uiState.collectAsStateWithLifecycle()
+    val selectedCharacter by gameViewModel.selectedCharacter.collectAsStateWithLifecycle()
     NavHost(
         navController = navController,
         startDestination = AppRoutes.SPLASH
@@ -83,7 +84,7 @@ fun AppNavigation(
         }
         composable(route = AppRoutes.HOME){
             LaunchedEffect(Unit) {
-                gameAudio.selectTrack(R.raw.music_menu)
+                gameAudio.selectTrack(R.raw.main_menu)
             }
             HomeScreen(
                 musicEnabled = gameAudio.musicEnabled,
@@ -96,7 +97,7 @@ fun AppNavigation(
         }
         composable(route = AppRoutes.MAP) {
             LaunchedEffect(Unit) {
-                gameAudio.selectTrack(R.raw.music_map)
+                gameAudio.selectTrack(R.raw.map_screen)
             }
             when (val state = uiState.value) {
                 is LevelMapUiState.Loading -> {
@@ -180,10 +181,27 @@ fun AppNavigation(
             GameScreen(
                 environmentId = level?.environmentId.orEmpty(),
                 round = gameState.value,
-                onCardTap = gameViewModel::onCardTap,
+                onCardTap = { cardId ->
+                    val before = gameViewModel.gameRound.value
+
+                    gameViewModel.onCardTap(cardId)
+
+                    val after = gameViewModel.gameRound.value
+
+                    val matchedBefore = before?.cards?.count {it.isMatched } ?: 0
+                    val matchedAfter = after?.cards?.count { it.isMatched } ?: 0
+
+                    when {
+                        matchedAfter > matchedBefore -> gameAudio.playMatch()
+                        before != after && after?.cards?.any {
+                            it.id == cardId && it.isFaceUp
+                        } == true -> gameAudio.playFlip()
+                    }
+                },
                 onBack = { navController.popBackStack() },
                 remainingSeconds = remainingSeconds,
                 isTimedOut = isTimeOut,
+                character = selectedCharacter,
                 onRetry = {
                     level?.let { gameViewModel.startRound(it) }
                 }
@@ -230,7 +248,8 @@ fun AppNavigation(
                     turns = turns,
                     elapsedSeconds = elapsedSeconds,
                     saveState = resultsSavedState,
-                    onRetrySave = resultsViewModel::retrySave
+                    onRetrySave = resultsViewModel::retrySave,
+                    character = selectedCharacter
                 )
             }
 
