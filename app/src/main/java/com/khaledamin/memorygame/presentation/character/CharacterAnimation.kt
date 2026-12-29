@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.graphics.RectF
+import androidx.annotation.RawRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
@@ -16,6 +17,10 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.khaledamin.memorygame.R
 import com.khaledamin.memorygame.utils.enums.GameCharacter
 import kotlin.math.PI
@@ -26,6 +31,11 @@ enum class CharacterMood { Idle, Winning, Losing, Waving }
 
 private const val Width = 240f
 private const val Height = 260f
+private const val TootyIdleAspectRatio = 690f / 1515f
+private const val TootyWaveAspectRatio = 1366f / 1580f
+private const val TootyWinAspectRatio = 1240f / 1695f
+private const val TootyWinJumps = 2
+private const val TootyLoseAspectRatio = 1010f / 1165f
 private fun smooth(x: Float): Float {
     val t = x.coerceIn(0f, 1f)
     return t * t * (3f - 2f * t)
@@ -69,6 +79,31 @@ fun CharacterAnimation(
     modifier: Modifier = Modifier,
     character: GameCharacter = GameCharacter.TOOTY
 ) {
+    when (character) {
+        GameCharacter.TOOTY if mood == CharacterMood.Idle ->
+            TootyAnimation(R.raw.girl_idle, TootyIdleAspectRatio, LottieConstants.IterateForever, modifier)
+        GameCharacter.TOOTY if mood == CharacterMood.Winning ->
+            TootyAnimation(R.raw.girl_win, TootyWinAspectRatio, TootyWinJumps, modifier)
+        GameCharacter.TOOTY if mood == CharacterMood.Losing ->
+            TootyAnimation(R.raw.girl_lose, TootyLoseAspectRatio, LottieConstants.IterateForever, modifier)
+        GameCharacter.TOOTY if mood == CharacterMood.Waving ->
+            TootyAnimation(R.raw.girl_wave, TootyWaveAspectRatio, LottieConstants.IterateForever, modifier)
+        else -> SpriteAnimation(mood, modifier, character)
+    }
+}
+
+@Composable
+private fun TootyAnimation(@RawRes animation: Int, aspectRatio: Float, iterations: Int, modifier: Modifier) {
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(animation))
+    LottieAnimation(
+        composition = composition,
+        modifier = modifier.aspectRatio(aspectRatio),
+        iterations = iterations
+    )
+}
+
+@Composable
+private fun SpriteAnimation(mood: CharacterMood, modifier: Modifier, character: GameCharacter) {
     val context = LocalContext.current
     val sprites = remember(context, character) {
         val resources = intArrayOf(
@@ -78,8 +113,7 @@ fun CharacterAnimation(
             character.lose,
             if (character == GameCharacter.BOKSHA)
                 R.drawable.rooster_wave_body else character.wave,
-            R.drawable.rooster_wave_wing,
-            R.drawable.sprite_win_2
+            R.drawable.rooster_wave_wing
         )
         resources.map {
             BitmapFactory.decodeResource(
@@ -114,13 +148,6 @@ fun CharacterAnimation(
                 when (character) {
                     GameCharacter.BOKSHA -> {
                         renderer.wave(canvas, sprites[4], sprites[5], t)
-                    }
-
-                    GameCharacter.TOOTY -> {
-                        val wave = sin(t * 2f * PI.toFloat() / 0.9f)
-                        val frame = if (wave >= 0f) sprites[4] else sprites[6]
-
-                        renderer.draw(canvas, frame)
                     }
 
                     else -> renderer.draw(canvas, sprites[4])

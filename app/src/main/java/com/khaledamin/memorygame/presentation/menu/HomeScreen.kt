@@ -37,6 +37,7 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.khaledamin.memorygame.R
 import com.khaledamin.memorygame.presentation.character.CharacterAnimation
 import com.khaledamin.memorygame.presentation.character.CharacterMood
+import com.khaledamin.memorygame.presentation.character.FriendsTitle
 import com.khaledamin.memorygame.utils.enums.GameCharacter
 
 @Composable
@@ -65,7 +66,7 @@ fun HomeScreen(
         ){
 
             val composition by rememberLottieComposition(
-                LottieCompositionSpec.RawRes(R.raw.tooty_wave)
+                LottieCompositionSpec.RawRes(R.raw.girl_wave)
             )
 
             val progress by animateLottieCompositionAsState(
@@ -73,25 +74,57 @@ fun HomeScreen(
                 iterations = LottieConstants.IterateForever
             )
 
-            LottieAnimation(
-                composition = composition,
-                progress = { progress },
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .height(280.dp)
-                    .aspectRatio(250f / 430f)
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxSize()
+            ) {
 
-            Image(
-                painter = painterResource(R.drawable.app_title),
-                contentDescription = "Tooty and Friends",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 64.dp)
-                    .fillMaxWidth(0.75f)
-            )
+                FriendsTitle(
+                    modifier = Modifier
+                        .padding(top = 48.dp)
+                        .fillMaxWidth()
+                )
+
+                LottieAnimation(
+                    composition = composition,
+                    progress = { progress },
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                )
+
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .widthIn(max = 320.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 32.dp)
+                        .background(
+                            Color(0xFF172954),
+                            RoundedCornerShape(24.dp)
+                        )
+                        .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
+                ) {
+
+                    Button(
+                        onClick = onStart,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Start Game")
+                    }
+
+                    OutlinedButton(
+                        onClick = onLeaderboard,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Leaderboard")
+                    }
+                }
+
+            }
 
             TextButton(
                 onClick = onMusicToggle,
@@ -111,35 +144,6 @@ fun HomeScreen(
                         Color.LightGray
                     }
                 )
-            }
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .widthIn(max = 320.dp)
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 32.dp)
-                    .background(
-                        Color(0xFF172954),
-                        RoundedCornerShape(24.dp)
-                    )
-                    .padding(16.dp)
-            ) {
-
-                Button(
-                    onClick = onStart,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Start Game")
-                }
-
-                OutlinedButton(
-                    onClick = onLeaderboard,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Leaderboard")
-                }
             }
         }
     }
