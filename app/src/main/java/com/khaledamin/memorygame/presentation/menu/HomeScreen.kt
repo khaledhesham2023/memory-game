@@ -98,10 +98,18 @@ fun HomeScreen(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(16.dp)
+                    .background(
+                        Color(0xFF172954),
+                        RoundedCornerShape(50)
+                    )
             ) {
                 Text(
-                    if (musicEnabled) "♫ Music On" else "♫ Music Off",
-                    color = Color(0xFFFFC857)
+                    if (musicEnabled) "♫ On" else "♫ Off",
+                    color =  if (musicEnabled) {
+                        Color(0xFFFFC857)
+                    } else {
+                        Color.LightGray
+                    }
                 )
             }
             Column(

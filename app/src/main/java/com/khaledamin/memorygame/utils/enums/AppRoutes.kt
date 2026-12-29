@@ -6,4 +6,5 @@ object AppRoutes {
     const val MAP = "map"
     const val GAME_LEVEL = "game/{levelId}"
     const val RESULT = "results/{levelId}/{turns}/{elapsedSeconds}"
+    const val LEADERBOARD = "leaderboard"
 }

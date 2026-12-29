@@ -15,6 +15,7 @@ import com.khaledamin.memorygame.domain.usecase.RetryPendingResultsUseCase
 import com.khaledamin.memorygame.presentation.audio.GameAudio
 import com.khaledamin.memorygame.presentation.composition.localScaffoldPadding
 import com.khaledamin.memorygame.presentation.game.GameViewModel
+import com.khaledamin.memorygame.presentation.leaderboard.LeaderboardViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
 import com.khaledamin.memorygame.presentation.result.ResultsViewModel
 import com.khaledamin.memorygame.ui.theme.MemoryGameTheme
@@ -28,6 +29,7 @@ class MainActivity : ComponentActivity() {
     private val levelViewModel: LevelMapViewModel by viewModels()
     private val gameViewModel: GameViewModel by viewModels()
     private val resultsViewModel: ResultsViewModel by viewModels()
+    private val leaderboardViewModel: LeaderboardViewModel by viewModels()
     private lateinit var gameAudio: GameAudio
 
     @Inject
@@ -59,6 +61,7 @@ class MainActivity : ComponentActivity() {
                             levelViewModel = levelViewModel,
                             gameViewModel = gameViewModel,
                             resultsViewModel = resultsViewModel,
+                            leaderboardViewModel = leaderboardViewModel,
                             gameAudio = gameAudio
                         )
                     }

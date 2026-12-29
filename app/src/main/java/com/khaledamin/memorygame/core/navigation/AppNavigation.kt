@@ -29,6 +29,8 @@ import com.khaledamin.memorygame.presentation.audio.GameAudio
 import com.khaledamin.memorygame.presentation.audio.musicForEnvironment
 import com.khaledamin.memorygame.presentation.game.GameScreen
 import com.khaledamin.memorygame.presentation.game.GameViewModel
+import com.khaledamin.memorygame.presentation.leaderboard.LeaderboardScreen
+import com.khaledamin.memorygame.presentation.leaderboard.LeaderboardViewModel
 import com.khaledamin.memorygame.presentation.levels.LevelMapScreen
 import com.khaledamin.memorygame.presentation.levels.LevelMapUiState
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
@@ -45,6 +47,7 @@ fun AppNavigation(
     levelViewModel: LevelMapViewModel,
     gameViewModel: GameViewModel,
     resultsViewModel: ResultsViewModel,
+    leaderboardViewModel: LeaderboardViewModel,
     gameAudio: GameAudio
 ) {
     val navController = rememberNavController()
@@ -92,7 +95,9 @@ fun AppNavigation(
                 onStart = {
                     navController.navigate(AppRoutes.MAP)
                 },
-                onLeaderboard = {}
+                onLeaderboard = {
+                    navController.navigate(AppRoutes.LEADERBOARD)
+                }
             )
         }
         composable(route = AppRoutes.MAP) {
@@ -253,6 +258,21 @@ fun AppNavigation(
                 )
             }
 
+        }
+        composable(
+            route = AppRoutes.LEADERBOARD,
+        ) {
+            val personalState by leaderboardViewModel.personalState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                leaderboardViewModel.loadPersonalLeaderboard()
+            }
+
+            LeaderboardScreen(
+                personalState = personalState,
+                onRetry = leaderboardViewModel::loadPersonalLeaderboard,
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }
