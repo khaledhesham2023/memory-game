@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +29,9 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun LeaderboardScreen(
     personalState: PersonalLeaderboardState,
+    globalState: GlobalLeaderboardState,
     onRetry: () -> Unit,
+    onGlobalRetry: () -> Unit,
     onBack: () -> Unit
 ) {
     var selectedTab by rememberSaveable {
@@ -102,8 +106,49 @@ fun LeaderboardScreen(
                     }
                 }
 
-                1 -> {
-                    Text("Global leaderboard coming soon")
+                1 -> when (globalState) {
+                    GlobalLeaderboardState.Loading -> {
+                        CircularProgressIndicator()
+                    }
+
+                    is GlobalLeaderboardState.Content -> {
+                        if (globalState.players.isEmpty()) {
+                            Text(text = "No global scores yet.")
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                itemsIndexed(globalState.players) { index, player ->
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            text = "#${index + 1} Player ${player.publicId.take(6)}"
+                                        )
+                                        Text("⭐ ${player.totalStars} stars")
+                                        Text("Completed levels: ${player.completedLevels}")
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    is GlobalLeaderboardState.Error -> {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(text = globalState.message)
+
+                            Button(onClick = onGlobalRetry) {
+                                Text(text = "Retry")
+                            }
+
+                        }
+                    }
                 }
             }
         }

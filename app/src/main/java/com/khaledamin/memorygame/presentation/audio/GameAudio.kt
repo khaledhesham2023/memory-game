@@ -24,8 +24,22 @@ class GameAudio(context: Context) {
     ).build()
     private val flip: Int
     private val match: Int
+    private var desertTransition: Int = 0
+    private var candyTransition: Int = 0
+    private var oceanTransition: Int = 0
+    private var spaceTransition: Int = 0
+    private var volcanoTransition: Int = 0
+    private var forestTransition: Int = 0
+    private var urbanTransition: Int = 0
 
     init {
+        desertTransition = sounds.load(app, R.raw.sound_desert_transition, 1)
+        candyTransition = sounds.load(app, R.raw.sound_candy_transition, 1)
+        oceanTransition = sounds.load(app, R.raw.sound_ocean_transition, 1)
+        spaceTransition = sounds.load(app, R.raw.sound_space_transition, 1)
+        volcanoTransition = sounds.load(app, R.raw.sound_volcano_transition, 1)
+        forestTransition = sounds.load(app, R.raw.sound_forest_transition, 1)
+        urbanTransition = sounds.load(app, R.raw.sound_urban_transition, 1)
         sounds.setOnLoadCompleteListener { _, sampleId, status ->
             if (status == 0) loaded.add(sampleId)
         }
@@ -68,6 +82,14 @@ class GameAudio(context: Context) {
 
     fun playFlip() = play(flip)
     fun playMatch() = play(match)
+
+    fun playDesertTransition() = play(desertTransition)
+    fun playCandyTransition() = play(candyTransition)
+    fun playOceanTransition() = play(oceanTransition)
+    fun playSpaceTransition() = play(spaceTransition)
+    fun playVolcanoTransition() = play(volcanoTransition)
+    fun playForestTransition() = play(forestTransition)
+    fun playUrbanTransition() = play(urbanTransition)
 
     private fun play(id: Int) {
         if (active && id in loaded) sounds.play(id, 0.55f, 0.55f, 1, 0, 1f)

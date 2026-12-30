@@ -5,40 +5,30 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.khaledamin.memorygame.R
-import com.khaledamin.memorygame.presentation.character.CharacterAnimation
-import com.khaledamin.memorygame.presentation.character.CharacterMood
+import com.khaledamin.memorygame.core.components.GameButton
 import com.khaledamin.memorygame.presentation.character.FriendsTitle
-import com.khaledamin.memorygame.utils.enums.GameCharacter
 
 @Composable
 fun HomeScreen(
@@ -99,31 +89,23 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier
-                        .widthIn(max = 320.dp)
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp, vertical = 32.dp)
-                        .background(
-                            Color(0xFF172954),
-                            RoundedCornerShape(24.dp)
-                        )
                         .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
                 ) {
 
-                    Button(
+                    GameButton(
+                        text = "START GAME",
                         onClick = onStart,
                         modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Start Game")
-                    }
+                    )
 
-                    OutlinedButton(
+                    GameButton(
+                        text = "LEADERBOARD",
                         onClick = onLeaderboard,
                         modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Leaderboard")
-                    }
+                    )
                 }
-
             }
 
             TextButton(

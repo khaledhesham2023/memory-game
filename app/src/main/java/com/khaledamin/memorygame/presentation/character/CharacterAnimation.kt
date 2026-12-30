@@ -80,20 +80,477 @@ fun CharacterAnimation(
     character: GameCharacter = GameCharacter.TOOTY
 ) {
     when (character) {
-        GameCharacter.TOOTY if mood == CharacterMood.Idle ->
-            TootyAnimation(R.raw.girl_idle, TootyIdleAspectRatio, LottieConstants.IterateForever, modifier)
-        GameCharacter.TOOTY if mood == CharacterMood.Winning ->
-            TootyAnimation(R.raw.girl_win, TootyWinAspectRatio, TootyWinJumps, modifier)
-        GameCharacter.TOOTY if mood == CharacterMood.Losing ->
-            TootyAnimation(R.raw.girl_lose, TootyLoseAspectRatio, LottieConstants.IterateForever, modifier)
-        GameCharacter.TOOTY if mood == CharacterMood.Waving ->
-            TootyAnimation(R.raw.girl_wave, TootyWaveAspectRatio, LottieConstants.IterateForever, modifier)
+        GameCharacter.TOOTY -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.girl_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.girl_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.girl_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.girl_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.SOSO -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.bow_girl_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.bow_girl_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.bow_girl_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.bow_girl_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.BOKSHA -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.rooster_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.rooster_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.rooster_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.rooster_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.GOOSI -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.goose_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.goose_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.goose_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.goose_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.YUMYUM -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.goldfish_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.goose_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.goldfish_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.goldfish_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.YUMYUM_ROBOT -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.robot_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.robot_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.robot_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.robot_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.MICHO -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.cat_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.cat_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.cat_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.cat_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.CHERRY -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.tabby_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.tabby_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.tabby_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.tabby_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.KOKY -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.white_cat_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.white_cat_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.white_cat_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.white_cat_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.VENUS -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.turtle_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.turtle_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.turtle_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.turtle_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.KALAMALA -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.rabbit_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.rabbit_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.rabbit_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.rabbit_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.ZAZO -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.parrot_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.parrot_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.parrot_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.parrot_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.STEWART -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.hamster_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.hamster_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.hamster_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.hamster_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.ROCKY -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.husky_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.husky_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.husky_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.husky_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
+        GameCharacter.HEIDI -> when (mood) {
+            CharacterMood.Idle ->
+                CharacterAnimationImpl(
+                    R.raw.owl_idle,
+                    TootyIdleAspectRatio,
+                    LottieConstants.IterateForever,
+                    modifier
+                )
+
+            CharacterMood.Winning -> CharacterAnimationImpl(
+                R.raw.owl_win,
+                TootyWinAspectRatio,
+                TootyWinJumps,
+                modifier
+            )
+
+            CharacterMood.Losing -> CharacterAnimationImpl(
+                R.raw.owl_lose,
+                TootyLoseAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+            CharacterMood.Waving -> CharacterAnimationImpl(
+                R.raw.owl_wave,
+                TootyWaveAspectRatio,
+                LottieConstants.IterateForever,
+                modifier
+            )
+
+        }
         else -> SpriteAnimation(mood, modifier, character)
     }
 }
 
 @Composable
-private fun TootyAnimation(@RawRes animation: Int, aspectRatio: Float, iterations: Int, modifier: Modifier) {
+private fun CharacterAnimationImpl(@RawRes animation: Int, aspectRatio: Float, iterations: Int, modifier: Modifier) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(animation))
     LottieAnimation(
         composition = composition,
