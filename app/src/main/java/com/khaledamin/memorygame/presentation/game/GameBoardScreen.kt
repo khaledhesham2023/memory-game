@@ -17,15 +17,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.khaledamin.memorygame.R
 import com.khaledamin.memorygame.domain.model.GameCard
-import com.khaledamin.memorygame.presentation.theme.getCardBack
 import com.khaledamin.memorygame.presentation.theme.getCardFace
-import com.khaledamin.memorygame.presentation.theme.getEnvironmentTheme
 
 
 @Composable
@@ -37,8 +38,7 @@ fun GameBoardScreen(
 ) {
     if (cardsList.isEmpty()) return
 
-    val theme = getEnvironmentTheme(environmentId)
-    val cardBack = getCardBack(environmentId)
+    val cardBack = painterResource(R.drawable.bg_card_background)
 
     BoxWithConstraints(
         modifier = modifier.fillMaxWidth(),
@@ -49,40 +49,45 @@ fun GameBoardScreen(
         val minimumSize = 44.dp
         val cardCount = cardsList.size
 
-        fun sizeForColumns(columns: Int): Dp {
-            val rows = (cardCount + columns - 1) / columns
-            val widthPerCard = (maxWidth - gap * (columns - 1)) / columns
-            val heightPerCard = (maxHeight - gap * (rows - 1)) / rows
+        val cardRatio = 2f / 3f
 
-            return minOf(widthPerCard, heightPerCard)
+        fun widthForColumns(columns: Int): Dp {
+            val rows = (cardCount + columns - 1) / columns
+
+            val availableWidth =
+                (maxWidth - gap * (columns - 1)) / columns
+
+            val availableHeight =
+                (maxHeight - gap * (rows - 1)) / rows
+
+            return minOf(
+                availableWidth,
+                availableHeight * cardRatio
+            )
         }
 
-        val bestColumns = (1..cardCount).maxByOrNull {
-            sizeForColumns(it)
+        val columns = (1..cardCount).maxByOrNull {
+            widthForColumns(it)
         } ?: 1
 
-        val fittedSize = sizeForColumns(bestColumns)
-        val fits = fittedSize >= minimumSize
+        val fittedWidth = widthForColumns(columns)
+        val cardWidth = fittedWidth.coerceAtLeast(1.dp)
+        val cardHeight = cardWidth / cardRatio
 
-        val columns = if (fits) {
-            bestColumns
-        } else {
-            ((maxWidth + gap) / (minimumSize + gap)).toInt().coerceIn(1, cardCount)
+        val emojiSize = with(density) {
+            (cardWidth * 0.5f).toSp()
         }
 
-        val idealSize = if (fits) fittedSize else minimumSize
-        val cardSize = with(density){ idealSize.toPx().toInt().toDp()}
-        val emojiSize = with(LocalDensity.current) { (cardSize * 0.5f).toSp()}
         val rows = (cardCount + columns - 1) / columns
 
-        val gridWidth = cardSize * columns + gap * (columns - 1)
-        val gridHeight = cardSize * rows + gap * (rows - 1)
+        val gridWidth = cardWidth * columns + gap * (columns - 1)
+        val gridHeight = cardHeight * rows + gap * (rows - 1)
 
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             modifier = modifier
                 .width(gridWidth)
-                .height(if (fits) gridHeight else maxHeight),
+                .height(gridHeight),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(gap)
         ) {
@@ -99,31 +104,28 @@ fun GameBoardScreen(
                     Spacer(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(cardSize)
+                            .height(cardHeight)
                     )
                 } else {
                     Card(
                         onClick = { onCardTap(card.id) },
+                        shape = RectangleShape,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(cardSize)
+                            .height(cardHeight)
                             .semantics { contentDescription = description },
                         colors = CardDefaults.cardColors(
-                            containerColor = if (isRevealed) Color.White else theme.primaryColor,
+                            containerColor = Color.Transparent,
                         )
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(cardSize),
-                            contentAlignment = Alignment.Center,
-                            content = {
-                                Text(
-                                    text = if (isRevealed) face.symbol else cardBack,
-                                    fontSize = emojiSize,
-                                    lineHeight = emojiSize * 1.2
-                                )
-                            })
+                        FlippingCardContent(
+                            isRevealed = isRevealed,
+                            front = face.symbol,
+                            back = cardBack,
+                            fontSize = emojiSize,
+                            frontColor = Color.White,
+                            backColor = Color.Transparent
+                        )
                     }
                 }
             }

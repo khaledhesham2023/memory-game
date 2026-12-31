@@ -31,6 +31,13 @@ class GameAudio(context: Context) {
     private var volcanoTransition: Int = 0
     private var forestTransition: Int = 0
     private var urbanTransition: Int = 0
+    private var snowTransition: Int = 0
+    private var swampTransition: Int = 0
+    private var dreamsTransition: Int = 0
+    private var mountainsTransition: Int = 0
+    private var skyTransition: Int = 0
+    private var dataTransition: Int = 0
+    private var darknessTransition: Int = 0
 
     init {
         desertTransition = sounds.load(app, R.raw.sound_desert_transition, 1)
@@ -40,6 +47,13 @@ class GameAudio(context: Context) {
         volcanoTransition = sounds.load(app, R.raw.sound_volcano_transition, 1)
         forestTransition = sounds.load(app, R.raw.sound_forest_transition, 1)
         urbanTransition = sounds.load(app, R.raw.sound_urban_transition, 1)
+        snowTransition = sounds.load(app, R.raw.sound_snow_transition, 1)
+        swampTransition = sounds.load(app, R.raw.sound_swamp_transition, 1)
+        dreamsTransition = sounds.load(app, R.raw.sound_dreams_transtion, 1)
+        mountainsTransition = sounds.load(app, R.raw.sound_mountains_transtion, 1)
+        skyTransition = sounds.load(app, R.raw.sound_sky_transition, 1)
+        dataTransition = sounds.load(app, R.raw.sound_data_transition, 1)
+        darknessTransition = sounds.load(app, R.raw.sound_darkness_transition, 1)
         sounds.setOnLoadCompleteListener { _, sampleId, status ->
             if (status == 0) loaded.add(sampleId)
         }
@@ -90,6 +104,13 @@ class GameAudio(context: Context) {
     fun playVolcanoTransition() = play(volcanoTransition)
     fun playForestTransition() = play(forestTransition)
     fun playUrbanTransition() = play(urbanTransition)
+    fun playSnowTransition() = play(snowTransition)
+    fun playSwampTransition() = play(swampTransition)
+    fun playDreamsTransition() = play(dreamsTransition)
+    fun playMountainsTransition() = play(mountainsTransition)
+    fun playSkyTransition() = play(skyTransition)
+    fun playDataTransition() = play(dataTransition)
+    fun playDarknessTransition() = play(darknessTransition)
 
     private fun play(id: Int) {
         if (active && id in loaded) sounds.play(id, 0.55f, 0.55f, 1, 0, 1f)

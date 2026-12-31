@@ -1,6 +1,7 @@
 package com.khaledamin.memorygame.core.navigation
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -30,10 +31,17 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.khaledamin.memorygame.R
 import com.khaledamin.memorygame.core.transitions.CandyTransition
+import com.khaledamin.memorygame.core.transitions.DarknessTransition
+import com.khaledamin.memorygame.core.transitions.DataTransition
+import com.khaledamin.memorygame.core.transitions.DreamsTransition
 import com.khaledamin.memorygame.core.transitions.ForestTransition
+import com.khaledamin.memorygame.core.transitions.MountainsTransition
 import com.khaledamin.memorygame.core.transitions.OceanTransition
 import com.khaledamin.memorygame.core.transitions.SandstormTransition
+import com.khaledamin.memorygame.core.transitions.SkyTransition
+import com.khaledamin.memorygame.core.transitions.SnowTransition
 import com.khaledamin.memorygame.core.transitions.SpaceTransition
+import com.khaledamin.memorygame.core.transitions.SwampTransition
 import com.khaledamin.memorygame.core.transitions.UrbanTransition
 import com.khaledamin.memorygame.core.transitions.VolcanoTransition
 import com.khaledamin.memorygame.domain.usecase.CalculateStarsUseCase
@@ -194,6 +202,13 @@ fun AppNavigation(
                                         Environments.VOLCANO_FIRE.id -> Environments.VOLCANO_FIRE
                                         Environments.FOREST.id -> Environments.FOREST
                                         Environments.FACTORIES.id -> Environments.FACTORIES
+                                        Environments.SNOW.id -> Environments.SNOW
+                                        Environments.SWAMP.id -> Environments.SWAMP
+                                        Environments.DREAMS.id -> Environments.DREAMS
+                                        Environments.MOUNTAINS.id -> Environments.MOUNTAINS
+                                        Environments.SKY_CLOUDS.id -> Environments.SKY_CLOUDS
+                                        Environments.DATA.id -> Environments.DATA
+                                        Environments.DARKNESS.id -> Environments.DARKNESS
                                         else -> null
                                     }
 
@@ -213,15 +228,44 @@ fun AppNavigation(
                                                         Environments.VOLCANO_FIRE -> gameAudio.playVolcanoTransition()
                                                         Environments.FOREST -> gameAudio.playForestTransition()
                                                         Environments.FACTORIES -> gameAudio.playUrbanTransition()
-                                                        else -> Unit
+                                                        Environments.SNOW -> gameAudio.playSnowTransition()
+                                                        Environments.SWAMP -> gameAudio.playSwampTransition()
+                                                        Environments.DREAMS -> gameAudio.playDreamsTransition()
+                                                        Environments.MOUNTAINS -> gameAudio.playMountainsTransition()
+                                                        Environments.SKY_CLOUDS -> gameAudio.playSkyTransition()
+                                                        Environments.DATA -> gameAudio.playDataTransition()
+                                                        Environments.DARKNESS -> gameAudio.playDarknessTransition()
                                                     }
 
-                                                    transitionProgress.animateTo(0.5f, tween(650))
+                                                    val slideSpec = when (environment) {
+                                                        Environments.DARKNESS -> tween<Float>(
+                                                            durationMillis = 1600,
+                                                            easing = LinearEasing
+                                                        )
+                                                        Environments.SWAMP, Environments.DREAMS, Environments.MOUNTAINS, Environments.SKY_CLOUDS -> {
+                                                            tween(
+                                                                durationMillis = 1000,
+                                                                easing = LinearEasing
+                                                            )
+                                                        }
+                                                        else -> {
+                                                            tween<Float>(durationMillis = 650)
+                                                        }
+                                                    }
+
+                                                    transitionProgress.animateTo(0.5f, slideSpec)
 
                                                     openLevel()
 
-                                                    delay(500L.milliseconds)
-                                                    transitionProgress.animateTo(1f, tween(650))
+                                                    delay(
+                                                        if (environment == Environments.SWAMP || environment == Environments.DREAMS || environment == Environments.MOUNTAINS || environment == Environments.SKY_CLOUDS) {
+                                                            1200L.milliseconds
+                                                        } else {
+                                                            500L.milliseconds
+                                                        }
+                                                    )
+
+                                                    transitionProgress.animateTo(1f, slideSpec)
                                                 } finally {
                                                     transitionEnvironment = null
                                                 }
@@ -392,6 +436,40 @@ fun AppNavigation(
             )
 
             Environments.FACTORIES -> UrbanTransition(
+                progress = transitionProgress.value,
+                modifier = transitionModifier
+            )
+
+            Environments.SNOW -> SnowTransition(
+                progress = transitionProgress.value,
+                modifier = transitionModifier
+            )
+
+
+            Environments.SWAMP -> SwampTransition(
+                progress = transitionProgress.value,
+                modifier = transitionModifier
+            )
+
+            Environments.DREAMS -> DreamsTransition(
+                progress = transitionProgress.value,
+                modifier = transitionModifier
+            )
+
+            Environments.MOUNTAINS -> MountainsTransition(
+                progress = transitionProgress.value,
+                modifier = transitionModifier
+            )
+
+            Environments.SKY_CLOUDS -> SkyTransition(
+                progress = transitionProgress.value,
+                modifier = transitionModifier
+            )
+            Environments.DATA -> DataTransition(
+                progress = transitionProgress.value,
+                modifier = transitionModifier
+            )
+            Environments.DARKNESS -> DarknessTransition(
                 progress = transitionProgress.value,
                 modifier = transitionModifier
             )
