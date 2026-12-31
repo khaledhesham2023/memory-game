@@ -1,5 +1,6 @@
 package com.khaledamin.memorygame.core.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -47,10 +48,13 @@ import com.khaledamin.memorygame.core.transitions.VolcanoTransition
 import com.khaledamin.memorygame.domain.usecase.CalculateStarsUseCase
 import com.khaledamin.memorygame.presentation.audio.GameAudio
 import com.khaledamin.memorygame.presentation.audio.musicForEnvironment
+import com.khaledamin.memorygame.presentation.game.CARD_DISAPPEAR_DURATION_MS
 import com.khaledamin.memorygame.presentation.game.GameScreen
 import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.leaderboard.LeaderboardScreen
 import com.khaledamin.memorygame.presentation.leaderboard.LeaderboardViewModel
+import com.khaledamin.memorygame.presentation.levels.StageDialog
+import com.khaledamin.memorygame.domain.model.Level
 import com.khaledamin.memorygame.presentation.levels.LevelMapScreen
 import com.khaledamin.memorygame.presentation.levels.LevelMapUiState
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
@@ -61,6 +65,7 @@ import com.khaledamin.memorygame.presentation.result.ResultsViewModel
 import com.khaledamin.memorygame.presentation.splash.SplashScreen
 import com.khaledamin.memorygame.utils.enums.AppRoutes
 import com.khaledamin.memorygame.utils.enums.Environments
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -82,6 +87,14 @@ fun AppNavigation(
         mutableStateOf<Environments?>(null)
     }
     val scope = rememberCoroutineScope()
+    var transitionJob by remember { mutableStateOf<Job?>(null) }
+
+    fun returnToMap() {
+        transitionJob?.cancel()
+        transitionJob = null
+        transitionEnvironment = null
+        navController.popBackStack()
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
 
@@ -133,8 +146,10 @@ fun AppNavigation(
                 )
             }
             composable(route = AppRoutes.MAP) {
+                var selectedLevel by remember { mutableStateOf<Level?>(null) }
                 LaunchedEffect(Unit) {
                     gameAudio.selectTrack(R.raw.map_screen)
+                    levelViewModel.loadLevels()
                 }
                 when (val state = uiState.value) {
                     is LevelMapUiState.Loading -> {
@@ -180,17 +195,10 @@ fun AppNavigation(
                     }
 
                     is LevelMapUiState.Content -> {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            state.message?.let { message ->
-                                Text(message, modifier = Modifier.padding(16.dp))
-                            }
-                            LevelMapScreen(
-                                levels = state.levels,
-                                completedStars = state.completedStars,
-                                onLevelSelected = { level ->
+                        val startLevel: (Level) -> Unit = { level ->
                                     val openLevel = {
                                         resultsViewModel.reset()
-                                        gameViewModel.startRound(level)
+                                        gameViewModel.startRound(level, keepCharacter = true)
                                         navController.navigate("game/${level.id}")
                                     }
 
@@ -216,7 +224,7 @@ fun AppNavigation(
                                         if (environment != null) {
                                             transitionEnvironment = environment
 
-                                            scope.launch {
+                                            transitionJob = scope.launch {
                                                 try {
                                                     transitionProgress.snapTo(0f)
 
@@ -267,15 +275,40 @@ fun AppNavigation(
 
                                                     transitionProgress.animateTo(1f, slideSpec)
                                                 } finally {
-                                                    transitionEnvironment = null
+                                                    if (transitionJob === coroutineContext[Job]) {
+                                                        transitionEnvironment = null
+                                                        transitionJob = null
+                                                    }
                                                 }
                                             }
                                         } else {
                                             openLevel()
                                         }
                                     }
+                        }
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            state.message?.let { message ->
+                                Text(message, modifier = Modifier.padding(16.dp))
+                            }
+                            LevelMapScreen(
+                                levels = state.levels,
+                                completedStars = state.completedStars,
+                                onLevelSelected = { level ->
+                                    gameViewModel.prepareCharacter(level)
+                                    selectedLevel = level
                                 },
                                 modifier = Modifier.weight(1f)
+                            )
+                        }
+                        selectedLevel?.let { level ->
+                            StageDialog(
+                                level = level,
+                                character = selectedCharacter,
+                                onClose = { selectedLevel = null },
+                                onPlay = {
+                                    selectedLevel = null
+                                    startLevel(level)
+                                }
                             )
                         }
                     }
@@ -296,14 +329,18 @@ fun AppNavigation(
                     }
                 }
                 val isTimeOut by gameViewModel.isTimedOut.collectAsStateWithLifecycle()
-                LaunchedEffect(gameState.value?.isComplete) {
+                var showResults by remember(levelId) { mutableStateOf(false) }
+                val resultsSavedState by resultsViewModel.saveState.collectAsStateWithLifecycle()
+                LaunchedEffect(gameState.value?.isComplete, level?.id) {
                     val round = gameState.value ?: return@LaunchedEffect
-
-                    if (round.isComplete) {
-                        navController.navigate("results/${levelId}/${round.turns}/${gameViewModel.elapsedSeconds}") {
-                            launchSingleTop = true
-                        }
+                    if (round.isComplete && level != null) {
+                        delay(CARD_DISAPPEAR_DURATION_MS.toLong().milliseconds)
+                        resultsViewModel.saveCompletedRound(level, round.turns, gameViewModel.elapsedSeconds)
+                        showResults = true
                     }
+                }
+                BackHandler {
+                    returnToMap()
                 }
                 GameScreen(
                     environmentId = level?.environmentId.orEmpty(),
@@ -315,71 +352,55 @@ fun AppNavigation(
 
                         val after = gameViewModel.gameRound.value
 
-                        val matchedBefore = before?.cards?.count { it.isMatched } ?: 0
-                        val matchedAfter = after?.cards?.count { it.isMatched } ?: 0
-
-                        when {
-                            matchedAfter > matchedBefore -> gameAudio.playMatch()
-                            before != after && after?.cards?.any {
+                        if (before != after && after?.cards?.any {
                                 it.id == cardId && it.isFaceUp
-                            } == true -> gameAudio.playFlip()
+                            } == true
+                        ) {
+                            gameAudio.playFlip()
                         }
                     },
-                    onBack = { navController.popBackStack() },
+                    onBack = { returnToMap() },
                     remainingSeconds = remainingSeconds,
                     isTimedOut = isTimeOut,
                     character = selectedCharacter,
                     onRetry = {
                         level?.let { gameViewModel.startRound(it) }
+                    },
+                    onFlipStarted = gameViewModel::onFlipStarted,
+                    onFlipFinished = {cardId ->
+                            val matchedBefore = gameViewModel.gameRound.value
+                                ?.cards?.count { it.isMatched } ?: 0
+
+                            gameViewModel.onFlipFinished(cardId)
+
+                            val matchedAfter = gameViewModel.gameRound.value
+                                ?.cards?.count { it.isMatched } ?: 0
+
+                            if (matchedAfter > matchedBefore) {
+                                gameAudio.playMatch()
+                            }
                     }
                 )
-
-            }
-            composable(
-                route = AppRoutes.RESULT,
-                arguments = listOf(
-                    navArgument("levelId") { type = NavType.StringType },
-                    navArgument("turns") { type = NavType.IntType },
-                    navArgument("elapsedSeconds") { type = NavType.IntType }
-                )
-            ) { entry ->
-                val levelId = entry.arguments?.getString("levelId").orEmpty()
-                val turns = entry.arguments?.getInt("turns") ?: 0
-                val elapsedSeconds = entry.arguments?.getInt("elapsedSeconds") ?: 0
-
-                val level =
-                    (uiState.value as? LevelMapUiState.Content)?.levels?.find { it.id == levelId }
-                val calculatedStars = remember { CalculateStarsUseCase() }
-
-                val resultsSavedState by resultsViewModel.saveState.collectAsStateWithLifecycle()
-
-                if (level != null) {
-                    LaunchedEffect(entry.id) {
-                        if (resultsViewModel.saveState.value == ResultSaveState.Idle) {
-                            resultsViewModel.saveCompletedRound(
-                                level = level, turns = turns, elapsedSeconds = elapsedSeconds
-                            )
-                        }
-                    }
+                val round = gameState.value
+                if (showResults && round != null && level != null) {
                     ResultsScreen(
-                        stars = calculatedStars(level, turns, elapsedSeconds),
+                        stars = CalculateStarsUseCase()(level, round.turns, gameViewModel.elapsedSeconds),
+                        turns = round.turns,
+                        elapsedSeconds = gameViewModel.elapsedSeconds,
+                        saveState = resultsSavedState,
+                        character = selectedCharacter,
+                        onRetrySave = resultsViewModel::retrySave,
                         onReplay = {
+                            showResults = false
                             resultsViewModel.reset()
-                            gameViewModel.startRound(level)
-                            navController.popBackStack()
+                            gameViewModel.startRound(level, keepCharacter = true)
                         },
                         onBackToTop = {
-                            navController.popBackStack(AppRoutes.MAP, false)
+                            returnToMap()
                             levelViewModel.loadLevels()
-                        },
-                        turns = turns,
-                        elapsedSeconds = elapsedSeconds,
-                        saveState = resultsSavedState,
-                        onRetrySave = resultsViewModel::retrySave,
-                        character = selectedCharacter
+                        }
                     )
                 }
-
             }
             composable(
                 route = AppRoutes.LEADERBOARD,

@@ -552,9 +552,16 @@ fun CharacterAnimation(
 @Composable
 private fun CharacterAnimationImpl(@RawRes animation: Int, aspectRatio: Float, iterations: Int, modifier: Modifier) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(animation))
+    val actualRatio = composition?.bounds?.let { bounds ->
+        if (bounds.height() > 0){
+            bounds.width().toFloat() / bounds.height()
+        } else {
+            aspectRatio
+        }
+    } ?: aspectRatio
     LottieAnimation(
         composition = composition,
-        modifier = modifier.aspectRatio(aspectRatio),
+        modifier = modifier.aspectRatio(actualRatio),
         iterations = iterations
     )
 }

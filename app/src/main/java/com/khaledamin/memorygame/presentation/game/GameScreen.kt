@@ -28,6 +28,7 @@ import com.khaledamin.memorygame.domain.model.GameCard
 import com.khaledamin.memorygame.domain.model.GameRound
 import com.khaledamin.memorygame.presentation.character.CharacterAnimation
 import com.khaledamin.memorygame.presentation.character.CharacterMood
+import com.khaledamin.memorygame.presentation.character.CharacterPortrait
 import com.khaledamin.memorygame.presentation.theme.getEnvironmentBackground
 import com.khaledamin.memorygame.utils.enums.Environments
 import com.khaledamin.memorygame.utils.enums.GameCharacter
@@ -41,7 +42,9 @@ fun GameScreen(
     remainingSeconds: Int = 0,
     isTimedOut: Boolean = false,
     character: GameCharacter = GameCharacter.TOOTY,
-    onRetry: () -> Unit = {}
+    onRetry: () -> Unit = {},
+    onFlipStarted: (Int) -> Unit = {},
+    onFlipFinished: (Int) -> Unit = {}
 ) {
     if (isTimedOut){
         AlertDialog(
@@ -85,10 +88,9 @@ fun GameScreen(
             val totalPairs = round.cards.size / 2
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CharacterAnimation(
-                    mood = CharacterMood.Idle,
-                    modifier = Modifier.height(80.dp),
-                    character = character
+                CharacterPortrait(
+                    character = character,
+                    size = 80.dp
                 )
                 Text(
                 text = "Time: $remainingSeconds · Turns: ${round.turns} · Pairs: $matchedPairs / $totalPairs",
@@ -105,7 +107,9 @@ fun GameScreen(
                 cardsList = round.cards,
                 environmentId = environmentId,
                 onCardTap = onCardTap,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                onFlipStarted = onFlipStarted,
+                onFlipFinished = onFlipFinished
                 )
         }
         Button(onClick = onBack) {

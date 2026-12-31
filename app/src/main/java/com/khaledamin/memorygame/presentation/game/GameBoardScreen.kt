@@ -1,9 +1,9 @@
 package com.khaledamin.memorygame.presentation.game
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -34,7 +34,9 @@ fun GameBoardScreen(
     cardsList: List<GameCard>,
     environmentId: String,
     onCardTap: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onFlipStarted: (Int) -> Unit = {},
+    onFlipFinished: (Int) -> Unit = {},
 ) {
     if (cardsList.isEmpty()) return
 
@@ -101,11 +103,25 @@ fun GameBoardScreen(
                     else -> "Card $position, hidden"
                 }
                 if (card.isMatched) {
-                    Spacer(
+                    MatchedCardEffect(
+                        environmentId = environmentId,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(cardHeight)
-                    )
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(cardHeight)
+                                .background(Color.White),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = face.symbol,
+                                fontSize = emojiSize
+                            )
+                        }
+                    }
                 } else {
                     Card(
                         onClick = { onCardTap(card.id) },
@@ -124,7 +140,9 @@ fun GameBoardScreen(
                             back = cardBack,
                             fontSize = emojiSize,
                             frontColor = Color.White,
-                            backColor = Color.Transparent
+                            backColor = Color.Transparent,
+                            onFlipStarted = { onFlipStarted(card.id) },
+                            onFlipFinished = { onFlipFinished(card.id) }
                         )
                     }
                 }

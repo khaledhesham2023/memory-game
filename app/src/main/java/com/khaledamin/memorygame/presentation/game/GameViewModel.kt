@@ -38,6 +38,48 @@ class GameViewModel @Inject constructor(
     private var timerJob: Job? = null
 
     private var startAtMillis = 0L
+    private var pausedAtMillis: Long? = null
+    private var totalPausedMillis = 0L
+
+    private fun activeElapsedMillis(): Long {
+        val now = pausedAtMillis ?: SystemClock.elapsedRealtime()
+        return (now - startAtMillis - totalPausedMillis).coerceAtLeast(0L)
+    }
+
+    fun pauseTimer() {
+        if (_isTimedOut.value || _gameRound.value?.isComplete == true) return
+        if (_gameRound.value == null || pausedAtMillis != null) return
+
+        pausedAtMillis = SystemClock.elapsedRealtime()
+    }
+
+    fun resumeTimer() {
+        val pausedAt = pausedAtMillis ?: return
+        totalPausedMillis += SystemClock.elapsedRealtime() - pausedAt
+        pausedAtMillis = null
+    }
+
+    private val flippingCardIds = mutableSetOf<Int>()
+    fun onFlipStarted(cardId: Int) {
+        if (flippingCardIds.add(cardId)) {
+            pauseTimer()
+        }
+    }
+
+    fun onFlipFinished(cardId: Int) {
+        flippingCardIds.remove(cardId)
+        if (flippingCardIds.isEmpty()) {
+            resumeTimer()
+        }
+        val pending = pendingMatch
+        if (pending != null && pending.first == cardId){
+            pendingMatch = null
+
+            if (!_isTimedOut.value){
+                publishRound(pending.second)
+            }
+        }
+    }
     private val _remainingSeconds = MutableStateFlow(0)
     val remainingSeconds = _remainingSeconds.asStateFlow()
 
@@ -51,6 +93,7 @@ class GameViewModel @Inject constructor(
 
     private val _selectedCharacter = MutableStateFlow(GameCharacter.TOOTY)
     val selectedCharacter = _selectedCharacter.asStateFlow()
+    private var pendingMatch: Pair<Int, GameRound>? = null
 
     fun startRound(level: Level) {
         val availableCharacters = GameCharacter.entries.filter { character ->
@@ -65,6 +108,10 @@ class GameViewModel @Inject constructor(
         _isTimedOut.value = false
         currentLevel = level
         startAtMillis = SystemClock.elapsedRealtime()
+        pausedAtMillis = null
+        totalPausedMillis = 0L
+        flippingCardIds.clear()
+        pendingMatch = null
         elapsedSeconds = 0
         _remainingSeconds.value = level.timeTargetSeconds
         val isSpecialRound = level.number % 20 == 0
@@ -82,7 +129,7 @@ class GameViewModel @Inject constructor(
         if (_gameRound.value?.isResolving == true || _gameRound.value?.isComplete == true) return
         val currentRound = _gameRound.value ?: return
         val level = currentLevel ?: return
-        if (SystemClock.elapsedRealtime() - startAtMillis >= level.timeTargetSeconds * 1000L) {
+        if (activeElapsedMillis() >= level.timeTargetSeconds * 1000L) {
             _remainingSeconds.value = 0
             _isTimedOut.value = true
             job?.cancel()
@@ -92,22 +139,20 @@ class GameViewModel @Inject constructor(
         val revealedRound = revealCardUseCase.invoke(currentRound, cardId)
 
 
-       val updatedRound = matchCardUseCase.invoke(revealedRound)
-        if (updatedRound.isComplete){
-            timerJob?.cancel()
-            elapsedSeconds = ((SystemClock.elapsedRealtime() - startAtMillis) / 1000).toInt()
+        val updatedRound = matchCardUseCase.invoke(revealedRound)
+        val matchedBefore = currentRound.cards.count { it.isMatched }
+        val matchedAfter = updatedRound.cards.count { it.isMatched }
 
-            currentLevel?.let {level ->
-                val stars = calculateStars(
-                    level = level,
-                    turns = updatedRound.turns,
-                    elapsedSeconds = elapsedSeconds
-                )
-
-                gameEvents.levelCompleted(level, stars)
-            }
+        if (matchedAfter > matchedBefore) {
+            pendingMatch = cardId to updatedRound
+            _gameRound.value = revealedRound.copy(
+                isResolving = true,
+                turns = updatedRound.turns
+            )
+            return
         }
-        _gameRound.value = updatedRound
+
+        publishRound(updatedRound)
 
         if (_gameRound.value?.isResolving == true){
             job = viewModelScope.launch {
@@ -123,7 +168,7 @@ class GameViewModel @Inject constructor(
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             while (true) {
-                val elapsed = (SystemClock.elapsedRealtime() - startAtMillis) / 1000
+                val elapsed = activeElapsedMillis() / 1000
                 val remaining = (durationSeconds - elapsed).coerceAtLeast(0)
 
                 _remainingSeconds.value = remaining.toInt()
@@ -137,5 +182,24 @@ class GameViewModel @Inject constructor(
                 delay(200L.milliseconds)
             }
         }
+    }
+
+    private fun publishRound(updatedRound: GameRound) {
+        if (updatedRound.isComplete) {
+            timerJob?.cancel()
+            elapsedSeconds = (activeElapsedMillis() / 1000).toInt()
+
+            currentLevel?.let { level ->
+                val stars = calculateStars(
+                    level,
+                    turns = updatedRound.turns,
+                    elapsedSeconds = elapsedSeconds
+                )
+
+                gameEvents.levelCompleted(level, stars)
+            }
+        }
+
+        _gameRound.value = updatedRound
     }
 }
