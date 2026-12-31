@@ -95,7 +95,10 @@ class GameViewModel @Inject constructor(
     val selectedCharacter = _selectedCharacter.asStateFlow()
     private var pendingMatch: Pair<Int, GameRound>? = null
 
-    fun startRound(level: Level) {
+    fun startRound(level: Level, keepCharacter: Boolean) {
+        if (!keepCharacter) {
+            prepareCharacter(level)
+        }
         val availableCharacters = GameCharacter.entries.filter { character ->
             when(character){
                 GameCharacter.YUMYUM -> level.environmentId == Environments.OCEAN.id
@@ -201,5 +204,21 @@ class GameViewModel @Inject constructor(
         }
 
         _gameRound.value = updatedRound
+    }
+
+    fun prepareCharacter(level: Level) {
+        val availableCharacters = GameCharacter.entries.filter { character ->
+            when (character) {
+                GameCharacter.YUMYUM ->
+                    level.environmentId == Environments.OCEAN.id
+
+                GameCharacter.YUMYUM_ROBOT ->
+                    level.environmentId != Environments.OCEAN.id
+
+                else -> true
+            }
+        }
+
+        _selectedCharacter.value = availableCharacters.random()
     }
 }

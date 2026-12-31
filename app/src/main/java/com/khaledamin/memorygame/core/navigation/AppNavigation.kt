@@ -7,11 +7,15 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,8 +26,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -31,6 +39,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.khaledamin.memorygame.R
+import com.khaledamin.memorygame.core.components.GameButton
+import com.khaledamin.memorygame.core.components.GameDialog
 import com.khaledamin.memorygame.core.transitions.CandyTransition
 import com.khaledamin.memorygame.core.transitions.DarknessTransition
 import com.khaledamin.memorygame.core.transitions.DataTransition
@@ -45,24 +55,25 @@ import com.khaledamin.memorygame.core.transitions.SpaceTransition
 import com.khaledamin.memorygame.core.transitions.SwampTransition
 import com.khaledamin.memorygame.core.transitions.UrbanTransition
 import com.khaledamin.memorygame.core.transitions.VolcanoTransition
+import com.khaledamin.memorygame.domain.model.Level
 import com.khaledamin.memorygame.domain.usecase.CalculateStarsUseCase
 import com.khaledamin.memorygame.presentation.audio.GameAudio
 import com.khaledamin.memorygame.presentation.audio.musicForEnvironment
+import com.khaledamin.memorygame.presentation.character.CharacterAnimation
+import com.khaledamin.memorygame.presentation.character.CharacterMood
 import com.khaledamin.memorygame.presentation.game.CARD_DISAPPEAR_DURATION_MS
 import com.khaledamin.memorygame.presentation.game.GameScreen
 import com.khaledamin.memorygame.presentation.game.GameViewModel
 import com.khaledamin.memorygame.presentation.leaderboard.LeaderboardScreen
 import com.khaledamin.memorygame.presentation.leaderboard.LeaderboardViewModel
-import com.khaledamin.memorygame.presentation.levels.StageDialog
-import com.khaledamin.memorygame.domain.model.Level
 import com.khaledamin.memorygame.presentation.levels.LevelMapScreen
 import com.khaledamin.memorygame.presentation.levels.LevelMapUiState
 import com.khaledamin.memorygame.presentation.levels.LevelMapViewModel
 import com.khaledamin.memorygame.presentation.menu.HomeScreen
-import com.khaledamin.memorygame.presentation.result.ResultSaveState
 import com.khaledamin.memorygame.presentation.result.ResultsScreen
 import com.khaledamin.memorygame.presentation.result.ResultsViewModel
 import com.khaledamin.memorygame.presentation.splash.SplashScreen
+import com.khaledamin.memorygame.ui.theme.GameDisplayFont
 import com.khaledamin.memorygame.utils.enums.AppRoutes
 import com.khaledamin.memorygame.utils.enums.Environments
 import kotlinx.coroutines.Job
@@ -196,95 +207,97 @@ fun AppNavigation(
 
                     is LevelMapUiState.Content -> {
                         val startLevel: (Level) -> Unit = { level ->
-                                    val openLevel = {
-                                        resultsViewModel.reset()
-                                        gameViewModel.startRound(level, keepCharacter = true)
-                                        navController.navigate("game/${level.id}")
-                                    }
+                            val openLevel = {
+                                resultsViewModel.reset()
+                                gameViewModel.startRound(level, keepCharacter = true)
+                                navController.navigate("game/${level.id}")
+                            }
 
-                                    val environment = when (level.environmentId) {
-                                        Environments.DESERT.id -> Environments.DESERT
-                                        Environments.CANDY.id -> Environments.CANDY
-                                        Environments.OCEAN.id -> Environments.OCEAN
-                                        Environments.SPACE_PLANETS.id -> Environments.SPACE_PLANETS
-                                        Environments.VOLCANO_FIRE.id -> Environments.VOLCANO_FIRE
-                                        Environments.FOREST.id -> Environments.FOREST
-                                        Environments.FACTORIES.id -> Environments.FACTORIES
-                                        Environments.SNOW.id -> Environments.SNOW
-                                        Environments.SWAMP.id -> Environments.SWAMP
-                                        Environments.DREAMS.id -> Environments.DREAMS
-                                        Environments.MOUNTAINS.id -> Environments.MOUNTAINS
-                                        Environments.SKY_CLOUDS.id -> Environments.SKY_CLOUDS
-                                        Environments.DATA.id -> Environments.DATA
-                                        Environments.DARKNESS.id -> Environments.DARKNESS
-                                        else -> null
-                                    }
+                            val environment = when (level.environmentId) {
+                                Environments.DESERT.id -> Environments.DESERT
+                                Environments.CANDY.id -> Environments.CANDY
+                                Environments.OCEAN.id -> Environments.OCEAN
+                                Environments.SPACE_PLANETS.id -> Environments.SPACE_PLANETS
+                                Environments.VOLCANO_FIRE.id -> Environments.VOLCANO_FIRE
+                                Environments.FOREST.id -> Environments.FOREST
+                                Environments.FACTORIES.id -> Environments.FACTORIES
+                                Environments.SNOW.id -> Environments.SNOW
+                                Environments.SWAMP.id -> Environments.SWAMP
+                                Environments.DREAMS.id -> Environments.DREAMS
+                                Environments.MOUNTAINS.id -> Environments.MOUNTAINS
+                                Environments.SKY_CLOUDS.id -> Environments.SKY_CLOUDS
+                                Environments.DATA.id -> Environments.DATA
+                                Environments.DARKNESS.id -> Environments.DARKNESS
+                                else -> null
+                            }
 
-                                    if (transitionEnvironment == null) {
-                                        if (environment != null) {
-                                            transitionEnvironment = environment
+                            if (transitionEnvironment == null) {
+                                if (environment != null) {
+                                    transitionEnvironment = environment
 
-                                            transitionJob = scope.launch {
-                                                try {
-                                                    transitionProgress.snapTo(0f)
+                                    transitionJob = scope.launch {
+                                        try {
+                                            transitionProgress.snapTo(0f)
 
-                                                    when (environment) {
-                                                        Environments.DESERT -> gameAudio.playDesertTransition()
-                                                        Environments.CANDY -> gameAudio.playCandyTransition()
-                                                        Environments.OCEAN -> gameAudio.playOceanTransition()
-                                                        Environments.SPACE_PLANETS -> gameAudio.playSpaceTransition()
-                                                        Environments.VOLCANO_FIRE -> gameAudio.playVolcanoTransition()
-                                                        Environments.FOREST -> gameAudio.playForestTransition()
-                                                        Environments.FACTORIES -> gameAudio.playUrbanTransition()
-                                                        Environments.SNOW -> gameAudio.playSnowTransition()
-                                                        Environments.SWAMP -> gameAudio.playSwampTransition()
-                                                        Environments.DREAMS -> gameAudio.playDreamsTransition()
-                                                        Environments.MOUNTAINS -> gameAudio.playMountainsTransition()
-                                                        Environments.SKY_CLOUDS -> gameAudio.playSkyTransition()
-                                                        Environments.DATA -> gameAudio.playDataTransition()
-                                                        Environments.DARKNESS -> gameAudio.playDarknessTransition()
-                                                    }
+                                            when (environment) {
+                                                Environments.DESERT -> gameAudio.playDesertTransition()
+                                                Environments.CANDY -> gameAudio.playCandyTransition()
+                                                Environments.OCEAN -> gameAudio.playOceanTransition()
+                                                Environments.SPACE_PLANETS -> gameAudio.playSpaceTransition()
+                                                Environments.VOLCANO_FIRE -> gameAudio.playVolcanoTransition()
+                                                Environments.FOREST -> gameAudio.playForestTransition()
+                                                Environments.FACTORIES -> gameAudio.playUrbanTransition()
+                                                Environments.SNOW -> gameAudio.playSnowTransition()
+                                                Environments.SWAMP -> gameAudio.playSwampTransition()
+                                                Environments.DREAMS -> gameAudio.playDreamsTransition()
+                                                Environments.MOUNTAINS -> gameAudio.playMountainsTransition()
+                                                Environments.SKY_CLOUDS -> gameAudio.playSkyTransition()
+                                                Environments.DATA -> gameAudio.playDataTransition()
+                                                Environments.DARKNESS -> gameAudio.playDarknessTransition()
+                                            }
 
-                                                    val slideSpec = when (environment) {
-                                                        Environments.DARKNESS -> tween<Float>(
-                                                            durationMillis = 1600,
-                                                            easing = LinearEasing
-                                                        )
-                                                        Environments.SWAMP, Environments.DREAMS, Environments.MOUNTAINS, Environments.SKY_CLOUDS -> {
-                                                            tween(
-                                                                durationMillis = 1000,
-                                                                easing = LinearEasing
-                                                            )
-                                                        }
-                                                        else -> {
-                                                            tween<Float>(durationMillis = 650)
-                                                        }
-                                                    }
+                                            val slideSpec = when (environment) {
+                                                Environments.DARKNESS -> tween<Float>(
+                                                    durationMillis = 1600,
+                                                    easing = LinearEasing
+                                                )
 
-                                                    transitionProgress.animateTo(0.5f, slideSpec)
-
-                                                    openLevel()
-
-                                                    delay(
-                                                        if (environment == Environments.SWAMP || environment == Environments.DREAMS || environment == Environments.MOUNTAINS || environment == Environments.SKY_CLOUDS) {
-                                                            1200L.milliseconds
-                                                        } else {
-                                                            500L.milliseconds
-                                                        }
+                                                Environments.SWAMP, Environments.DREAMS, Environments.MOUNTAINS, Environments.SKY_CLOUDS -> {
+                                                    tween(
+                                                        durationMillis = 1000,
+                                                        easing = LinearEasing
                                                     )
+                                                }
 
-                                                    transitionProgress.animateTo(1f, slideSpec)
-                                                } finally {
-                                                    if (transitionJob === coroutineContext[Job]) {
-                                                        transitionEnvironment = null
-                                                        transitionJob = null
-                                                    }
+                                                else -> {
+                                                    tween<Float>(durationMillis = 650)
                                                 }
                                             }
-                                        } else {
+
+                                            transitionProgress.animateTo(0.5f, slideSpec)
+
                                             openLevel()
+
+                                            delay(
+                                                if (environment == Environments.SWAMP || environment == Environments.DREAMS || environment == Environments.MOUNTAINS || environment == Environments.SKY_CLOUDS) {
+                                                    1200L.milliseconds
+                                                } else {
+                                                    500L.milliseconds
+                                                }
+                                            )
+
+                                            transitionProgress.animateTo(1f, slideSpec)
+                                        } finally {
+                                            if (transitionJob === coroutineContext[Job]) {
+                                                transitionEnvironment = null
+                                                transitionJob = null
+                                            }
                                         }
                                     }
+                                } else {
+                                    openLevel()
+                                }
+                            }
                         }
                         Column(modifier = Modifier.fillMaxSize()) {
                             state.message?.let { message ->
@@ -301,15 +314,63 @@ fun AppNavigation(
                             )
                         }
                         selectedLevel?.let { level ->
-                            StageDialog(
-                                level = level,
-                                character = selectedCharacter,
-                                onClose = { selectedLevel = null },
-                                onPlay = {
-                                    selectedLevel = null
-                                    startLevel(level)
+                            GameDialog(onDismiss = { selectedLevel = null }) {
+                                Text(
+                                    text = "Level ${level.number}",
+                                    fontFamily = GameDisplayFont,
+                                    color = Color(0xFFCC780F),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                BoxWithConstraints(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    val buttonHeight = when {
+                                        maxWidth < 280.dp -> 48.dp
+                                        maxWidth < 340.dp -> 52.dp
+                                        else -> 56.dp
+                                    }
+                                    val buttonFontSize = when {
+                                        maxWidth < 280.dp -> 18.sp
+                                        maxWidth < 340.dp -> 20.sp
+                                        else -> 22.sp
+                                    }
+                                    val characterHeight = when {
+                                        maxWidth < 280.dp -> 128.dp
+                                        maxWidth < 340.dp -> 160.dp
+                                        else -> 184.dp
+                                    }
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+
+                                    ) {
+                                        CharacterAnimation(
+                                            mood = CharacterMood.Waving,
+                                            character = selectedCharacter,
+                                            modifier = Modifier.height(characterHeight)
+                                        )
+                                        Text(
+                                            text = "Claim all the pairs before time runs out.",
+                                            fontFamily = GameDisplayFont,
+                                            color = Color(0xFFCC780F),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            textAlign = TextAlign.Center
+                                        )
+                                        GameButton(
+                                            text = "PLAY",
+                                            onClick = {
+                                                selectedLevel = null
+                                                startLevel(level)
+                                            },
+                                            modifier = Modifier.fillMaxWidth(0.88f),
+                                            buttonHeight = buttonHeight,
+                                            fontSize = buttonFontSize
+                                        )
+                                    }
                                 }
-                            )
+                            }
                         }
                     }
                 }
@@ -364,7 +425,7 @@ fun AppNavigation(
                     isTimedOut = isTimeOut,
                     character = selectedCharacter,
                     onRetry = {
-                        level?.let { gameViewModel.startRound(it) }
+                        level?.let { gameViewModel.startRound(it, keepCharacter = true) }
                     },
                     onFlipStarted = gameViewModel::onFlipStarted,
                     onFlipFinished = {cardId ->

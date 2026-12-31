@@ -24,6 +24,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khaledamin.memorygame.ui.theme.GameDisplayFont
@@ -32,14 +34,16 @@ import com.khaledamin.memorygame.ui.theme.GameDisplayFont
 fun GameButton(
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
+    buttonHeight: Dp = 64.dp,
+    fontSize: TextUnit = 28.sp
 ) {
     val shape = CircleShape
-    val outlineWidth = with(LocalDensity.current) { 3.dp.toPx() }
+    val outlineWidth = with(LocalDensity.current) {(3.dp * (buttonHeight / 64.dp)).toPx() }
     val textStyle = TextStyle(
         fontFamily = GameDisplayFont,
         fontWeight = FontWeight.Black,
-        fontSize = 28.sp,
+        fontSize = fontSize,
         shadow = Shadow(
             color = Color(0xFF8A3500),
             offset = Offset(0f, 3f),
@@ -49,7 +53,7 @@ fun GameButton(
 
     Box(
         modifier = modifier
-            .height(64.dp)
+            .height(buttonHeight)
             .shadow(6.dp, shape = shape, clip = false)
             .clip(shape)
             .background(
